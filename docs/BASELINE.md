@@ -27,7 +27,7 @@ Mọi thay đổi về sau so với các số này, đo trên cùng một máy.
 | Độ khớp với Showdown | f=0: 200/200;f=0.5: 200/200;f=0.999: 200/200 | 200/200 |
 | Engine (300 ms, open sheet) đấu heuristic, teams/sample | 360 games, W-L-T 316-44-0; score 87.8%  95% CI [84.0%, 90.8%]  Elo +342 [+288, +397] | chưa có |
 | Engine (300 ms, open sheet) đấu heuristic, teams/real | 360 games, W-L-T 323-37-0; score 89.7%, 95% CI [86.2%, 92.5%]; Elo +376 [+318, +435]; 4 rejected choices | 92,5% (333-27, 360 ván, team thật) |
-| Thời gian review một trận | chưa đo (chạy lại: bash baseline.sh <link-replay>) | chưa có |
+| Thời gian review một trận | 39.9 giây (Bo3 3 ván, 20 lượt, 1.500 ms/lượt, replay 2734578570 2734578760 2734578927) | chưa có |
 | Một nước đi, Battle Assistant mức 4 giây | chưa đo (đo tay) | chưa có |
 | Độ hiệu chuẩn của review (review --values) | chưa đo (repo không còn log ladder) | thế 60-70% thắng 68% |
 
