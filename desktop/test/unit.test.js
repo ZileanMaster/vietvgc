@@ -25,7 +25,7 @@ test('tells teams, replays and positions apart', () => {
   assert.equal(classify(`<!DOCTYPE html>\n<div>x</div><script type="text/plain" class="battle-log-data">${log.replace(/<\//g, '<\\/')}</script>`).source, log.trim());
   assert.equal(classify(JSON.stringify({ id: 'x', log })).kind, 'replay');
   assert.deepEqual(classify(' https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-2731834640?p2 '), { kind: 'replay', source: 'https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-2731834640' });
-  for (const link of ['stockvish://app/#pos=ab_-9', 'https://hanktwichell.github.io/stockvish/app/site/#pos=ab_-9', formatPosition('#pos=ab_-9', 'Turn 3')]) assert.deepEqual(classify(link), { kind: 'position', hash: '#pos=ab_-9' });
+  for (const link of ['stockvish://app/#pos=ab_-9', 'https://zileanmaster.github.io/vietvgc/app/site/#pos=ab_-9', formatPosition('#pos=ab_-9', 'Turn 3')]) assert.deepEqual(classify(link), { kind: 'position', hash: '#pos=ab_-9' });
   for (const other of ['', 'hello', '{"a":1}', '<html><body>hi</body></html>', 'a shopping list\n- milk\n- eggs', "https://evil.example/#pos=x');alert(1)"]) assert.equal(classify(other), null, other);
 });
 

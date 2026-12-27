@@ -329,7 +329,7 @@ const { base, SITE, start, ready, think } = require('./serve.cjs');
       console.log(`  tournament teams: opponents from ${await listed.locator('summary b').innerText()}${await unlisted.count() ? ` and ${await unlisted.locator('summary b').innerText()}` : ''}`);
     } else console.log('  tournament teams: none for this regulation (teambuilder/ missing?)');
 
-    // 5. Two engines (web build): Rust answers Best move by default, Stockvish's TS search on request.
+    // 5. Two engines (web build): Rust answers Best move by default, VietVGC's TS search on request.
     if (await page.locator('#engine-field:not(.hidden)').count()) {
       assert.equal(await page.locator('#engine').inputValue(), 'rust', 'Dragonite is the default engine');
       await page.click('text=Battle Assistant');

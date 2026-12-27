@@ -1,5 +1,5 @@
 /**
- * The Engine project's Rust simulator as a search Stockvish can call from any environment: a
+ * The Engine project's Rust simulator as a search VietVGC can call from any environment: a
  * RustEngine is anything that answers the WebAssembly worker's messages ({op: 'best', ...}). In
  * Node that's RustHost (rust-host.ts, a child process); in the web build, a nested Worker
  * (web-src/rust-web.ts). This file has no Node imports, so the web bundle can use it.
@@ -73,7 +73,7 @@ export async function rustRanking(engine: RustEngine, pos: EnginePosition, ms: n
     for (const g of guesses) answers.push(await ask(g, ms / guesses.length));
     out = mergeAnswers(answers);
   } else out = await ask(pos, ms);
-  if (!out || out.error || !Array.isArray(out.values)) throw new Error(out?.error || 'Stockvish Dragonite gave no answer.');
+  if (!out || out.error || !Array.isArray(out.values)) throw new Error(out?.error || 'VietVGC Dragonite gave no answer.');
   const mix = new Map<string, number>((out.policy || []).map(([c, p]: [string, number]) => [canonicalChoice(c), p]));
   const label = (c: string) => pos.labels[canonicalChoice(c)] || pos.labels[canonicalChoice(c, false)] || [];
   const best = [...out.values as [string, number][]]

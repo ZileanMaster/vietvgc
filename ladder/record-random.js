@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// The random doubles ladder ([Gen 9 Champions] Random Doubles Battle), played by Stockvish Ditto: turns the ladder client's files
+// The random doubles ladder ([Gen 9 Champions] Random Doubles Battle), played by VietVGC Ditto: turns the ladder client's files
 // into ladder/random.json, the data behind the ladder page's random doubles part. Showdown deals every team there, so there are no
 // teams or play styles to compare, and it has its own ratings: these games are kept apart from the other ladders (record.js, which runs this).
 //

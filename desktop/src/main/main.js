@@ -32,7 +32,7 @@ writeFileSync(logFile, '');
 const log = line => { try { appendFileSync(logFile, `${new Date().toISOString()} ${line}\n`); } catch { /* disk full */ } };
 
 const settings = new Settings(path.join(userData, 'settings.json'), {
-  library: path.join(app.getPath('documents'), 'Stockvish'), watchFolder: app.getPath('downloads'),
+  library: path.join(app.getPath('documents'), 'VietVGC'), watchFolder: app.getPath('downloads'),
 });
 let win = null, settingsWin = null, server = null, engine = null, library = null, stopWatch = () => {}, pageReady = false, quitting = false;
 let format = 'gen9championsvgc2026regmd';
@@ -161,7 +161,7 @@ async function openFile(file) {
   try {
     if (statSync(file).size > 20e6) throw new Error('The file is too large to be a team or a battle.');
     const doc = classify(readFileSync(file, 'utf8'));
-    if (!doc) throw new Error('Stockvish opens Showdown teams, battle replays and logs, and saved positions.');
+    if (!doc) throw new Error('VietVGC opens Showdown teams, battle replays and logs, and saved positions.');
     if (await openDocument(doc, path.basename(file))) remember(file);
   } catch (e) {
     settings.set({ recent: settings.value.recent.filter(f => f !== file || existsSync(f)) });
@@ -216,12 +216,12 @@ const commands = {
     const hash = await inPage('window.__stockvishPosition()');
     if (!hash) return toast('There is no board to save yet. Analyse a team preview or load a replay first.');
     const title = `Position, turn ${await field('#turn') || 1}`;
-    await save(title, path.join(settings.value.library, 'Positions'), '.stockvish', 'Stockvish position', formatPosition(hash, title));
+    await save(title, path.join(settings.value.library, 'Positions'), '.stockvish', 'VietVGC position', formatPosition(hash, title));
   },
   showLibrary: () => shell.openPath(settings.value.library),
   settings: openSettings,
   onTop() { settings.set({ onTop: !settings.value.onTop }); applySettings(); },
-  website: () => shell.openExternal('https://hanktwichell.github.io/stockvish/'),
+  website: () => shell.openExternal('https://zileanmaster.github.io/vietvgc/'),
   showLog: () => shell.showItemInFolder(logFile),
   checkUpdates: () => updates.check(true),
 };
@@ -258,7 +258,7 @@ const background = () => (nativeTheme.shouldUseDarkColors ? '#0f1a15' : '#f2f5f0
 function openMain() {
   const w = settings.value.window || { width: 1440, height: 960 };
   win = new BrowserWindow({
-    ...w, minWidth: 480, minHeight: 500, title: 'Stockvish', backgroundColor: background(), alwaysOnTop: settings.value.onTop,
+    ...w, minWidth: 480, minHeight: 500, title: 'VietVGC', backgroundColor: background(), alwaysOnTop: settings.value.onTop,
     icon: process.platform === 'linux' ? path.join(PAYLOAD, 'app', 'web', 'img', 'icon-512.png') : undefined,
     webPreferences: { preload: path.join(HERE, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
@@ -390,13 +390,13 @@ async function launchServer(env) {
       server = null;
       if (quitting) return;
       log(`server ended (${code})`);
-      const { response } = await dialog.showMessageBox(win, { type: 'error', message: "Stockvish's server stopped.", detail: output.slice(-600), buttons: ['Restart it', 'Quit'] });
+      const { response } = await dialog.showMessageBox(win, { type: 'error', message: "VietVGC's server stopped.", detail: output.slice(-600), buttons: ['Restart it', 'Quit'] });
       if (response === 1) return app.quit();
       try { await launchServer(env); win?.loadURL(`${ORIGIN}/`); } catch (e) { fail(e); }
     },
   });
 }
-function fail(e) { log(e.stack); dialog.showErrorBox("Stockvish can't start", `${e.message}\n\nLog: ${logFile}`); app.exit(1); }
+function fail(e) { log(e.stack); dialog.showErrorBox("VietVGC can't start", `${e.message}\n\nLog: ${logFile}`); app.exit(1); }
 
 app.whenReady().then(async () => {
   protocol.handle('stockvish', handle);

@@ -79,6 +79,6 @@ for e in (A, B):
     if not site and not os.path.exists(f'{out}/sprites/{e["key"]}.gif'): subprocess.run(['curl', '-sS', '-f', '-m', '20', '-o', f'{out}/sprites/{e["key"]}.gif', f'{SD}/{e["sprite"]}'], check=True)
 at = lambda e: f'{SD}/{e["sprite"]}' if site else f'sprites/{e["key"]}.gif'
 for k, v in {'TITLE': who['title'], 'A': A['name'], 'B': B['name'], 'SA': at(A), 'SB': at(B), 'CA': A['colour'], 'CB': B['colour'], 'IA': A['ink'], 'IB': B['ink'], 'COLOUR': A['word']}.items(): page = page.replace('{{' + k + '}}', v)
-if site: page = page.replace('<p id="state">', '<p><a href="../../">Stockvish</a></p>' + ''.join(f'<p><a href="{u}">{t}</a></p>' for u, t in who.get('links', [])) + '<p id="state">')
+if site: page = page.replace('<p id="state">', '<p><a href="../../">VietVGC</a></p>' + ''.join(f'<p><a href="{u}">{t}</a></p>' for u, t in who.get('links', [])) + '<p id="state">')
 open(out + '/index.html', 'w').write(page)
 print(len(games), 'games,', sum(k in games for k in reps), 'replays,', len(species), 'sprites,', sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs) // 1000, 'KB')

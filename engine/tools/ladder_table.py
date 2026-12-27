@@ -71,7 +71,7 @@ def main():
         x = [g for g in games if g.get('version') == v and g['result'] in ('win', 'loss')]
         return f"{100 * sum(bool(g.get('oppBot')) for g in x) / max(1, len(x)):.0f}%"
     head = 'Games | Record | Won | Average opponent | Performance rating | Wins over expectation'
-    L = ['# Ladder results: ' + 'Stockvish Dragonite ' + ', '.join(f'v{v}' for v in versions), '',
+    L = ['# Ladder results: ' + 'VietVGC Dragonite ' + ', '.join(f'v{v}' for v in versions), '',
          f'Made by `tools/ladder_table.py` from `ladder/games.json` (games up to {max(g["date"] for g in games)[:16].replace("T", " ")} UTC). Don\'t edit by hand.', '',
          'Every row says which version played it; no row mixes two. Compare the **performance rating**: the rating at which',
          'the opponents met would give that many wins. ± is two standard deviations: two rows differ only if the gap is clearly',

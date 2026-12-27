@@ -77,7 +77,7 @@ line("other people's bots, met by ours", kind == 'otherbot'); O = kind == 'outsi
 bot = np.array([games[r['g']].get('version') if k in ('outside', 'closed, bot') else None for r, k in zip(rows, kind)], object)
 outside = sorted({b for b in bot if b}, key=lambda b: np.nanmean(V[bot == b])); letter = {b: 'ABCDEFGHIJ'[i] for i, b in enumerate(outside)}; rated = np.array([(games[r['g']].get('ratings') or [0, 0])[r['s']] or 0 for r in rows])
 for b in outside: line(f"  bot {letter[b]}, rated about {np.median(rated[bot == b]):.0f}{', closed sheets' if 'closed, bot' in kind[bot == b] else ''}", bot == b)
-line('follows Stockvish, whole games played', kind == 'follower'); line('  on half the turns', kind == 'half follower'); line('  their opponents, from the human model', kind == 'simulated person'); line('best rated people, closed sheets', kind == 'closed, person'); line("our bots' other opponents", kind == 'unknown')
+line('follows VietVGC, whole games played', kind == 'follower'); line('  on half the turns', kind == 'half follower'); line('  their opponents, from the human model', kind == 'simulated person'); line('best rated people, closed sheets', kind == 'closed, person'); line("our bots' other opponents", kind == 'unknown')
 
 # How much people truly differ, luck taken out, and where the best of them would be.
 def truly(sel, least=25):
@@ -94,7 +94,7 @@ def sub(sel): return M.Data([rows[i] for i in np.flatnonzero(sel)])
 human_all = M.fit(sub(people)); M.STAKE = round(float(d.stake[people].mean()), 4)
 keys = [match(r)[0] for r in rows]; part = np.array([int(k.split('-')[-1]) % 5 if k.startswith('sim') else -1 for k in keys])
 def engines_without(name=None, fold_=None):
-    """The engine model. Our engines, people following Stockvish through whole simulated matches, and the bots we didn't
+    """The engine model. Our engines, people following VietVGC through whole simulated matches, and the bots we didn't
     write (open sheets) taken together count the same. Leaves out one engine or bot, or the simulated matches of one fold."""
     lots = [kind == e for e in ENGINES if e != name] + [(kind == 'follower') & (part != fold_)]
     others = [(kind == 'outside') & (bot == b) for b in outside if b != name and ((kind == 'outside') & (bot == b)).any()]
@@ -172,7 +172,7 @@ for b in outside: power(f'outside bot {letter[b]}', of_bot(b))
 
 # ---- 4. a person who follows an engine's advice on some of the turns ----
 # When they ask goes by what the advice itself says (its own look, its own seed), never by the judge's values.
-follow = table(by_match, 'follower'); level = {'Follows Stockvish every turn': follow}
+follow = table(by_match, 'follower'); level = {'Follows VietVGC every turn': follow}
 advice = {}
 for f in sorted(glob.glob('cache/fairplay/advice-1500-*.jsonl')):
     for l in open(f):
@@ -198,11 +198,11 @@ if has.sum() > 500:
                       *[(f'only to stop slips of {k}+ points', has & (slip >= k)) for k in (5, 10, 15, 25)], ('the biggest slip of each game', biggest(1)), ('the two biggest of each game', biggest(2))):
         t = level[name] = table(add(match_keys, has, b=np.where(use, ab, bits)), 'tournament')
         print(f'  {name:32}{100 * use[idx].mean():7.0f}%{100 * (use & ~own)[idx].mean():8.0f}%{gain[use].sum() / seats:22.1f}' + ''.join(f'{caught(t, n):5.0f}%' for n in COUNTS))
-helped = [{'name': n, 'by': [[k, round(caught(level[w], k))] for k in COUNTS]} for w, n in (('Follows Stockvish every turn',) * 2, ('half the turns, any', '... on half the turns'), ('the hardest quarter', '... on the hardest quarter'), ('only to stop slips of 15+ points', '... only to stop big slips')) if w in level]
+helped = [{'name': n, 'by': [[k, round(caught(level[w], k))] for k in COUNTS]} for w, n in (('Follows VietVGC every turn',) * 2, ('half the turns, any', '... on half the turns'), ('the hardest quarter', '... on the hardest quarter'), ('only to stop slips of 15+ points', '... only to stop big slips')) if w in level]
 
 fa = float((zp > 2.33).mean()); right = lambda c: 100 * .01 * c / (.01 * c + .99 * max(fa, .01))
 print('\nIf 1 player in 100 has help, a flag at 2.33 is right this often:')
-print('  following Stockvish every turn: ' + ', '.join(f'{right(caught(follow, n) / 100):.0f}% after {n}' for n in (1, 2, 3, 5)))
+print('  following VietVGC every turn: ' + ', '.join(f'{right(caught(follow, n) / 100):.0f}% after {n}' for n in (1, 2, 3, 5)))
 for n in (5, 12, 20): c = np.mean([caught(t, n) for k, t in tables.items() if k in ENGINES]) / 100; print(f'  after {n} matches: {right(c):.0f}%')
 
 # ---- 5. the file the app reads ----
@@ -226,7 +226,7 @@ if '--write' in sys.argv:
         'followed': [[round(n * follow[:, 2].mean(), 1), round(caught(follow, n), 1)] for n in NS], 'least': 90,
         'power': helped + [{'name': k.capitalize() + ' itself', 'by': [[n, round(caught(tables[k], n))] for n in COUNTS]} for k in ENGINES[:2]] + [{'name': 'Bots we didn’t write', 'by': [[n, round(float(np.mean([caught(of_bot(b), n) for b in outside if ((kind == 'outside') & (bot == b)).any() and len(of_bot(b)) > 3])))] for n in COUNTS]}],
         'groups': [group('top', 'Tournament players, finished in the top 16', T & (place <= 16)), group('all', 'Tournament players, all', T)] + ([group('ladder', 'Best rated on the best-of-three ladder', kind == 'top ladder')] if (kind == 'top ladder').sum() > 300 else [])
-            + [group('follower', 'Following Stockvish every turn (simulated)', kind == 'follower', True), group('engines', 'Our engines on the ladder, all three', E, True)] + [group(k, 'Stockvish ' + k.capitalize(), kind == k, True) for k in ENGINES] + [group('outside', 'Bots we didn’t write, eight of them', kind == 'outside', True)],
+            + [group('follower', 'Following VietVGC every turn (simulated)', kind == 'follower', True), group('engines', 'Our engines on the ladder, all three', E, True)] + [group(k, 'VietVGC ' + k.capitalize(), kind == k, True) for k in ENGINES] + [group('outside', 'Bots we didn’t write, eight of them', kind == 'outside', True)],
         'text': json.load(open('scripts/fairplay/text.json')),
     }
     json.dump(out, open('src/engine/fairplay-model.json', 'w'), indent=1, ensure_ascii=False)

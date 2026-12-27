@@ -100,7 +100,7 @@ export async function reviewGame(r: ReplayData, side: 0 | 1, factory: SetFactory
       if (only) entry.plays = plays;
       if (forced) { entry.skipped = "Encore hit before a Pokémon moved and changed its move, so its choice isn't in the log."; continue; }
       if (!gradable) { entry.skipped = "A Pokémon didn't get to act (fainted first, flinched, asleep...), so its choice isn't in the log."; continue; }
-      if (!mine) { entry.skipped = rust ? "Stockvish Dragonite couldn't be asked about this play (an effect it doesn't model, or an older build of it)." : "The engine couldn't reproduce this play (an effect or forme it doesn't model)."; continue; }
+      if (!mine) { entry.skipped = rust ? "VietVGC Dragonite couldn't be asked about this play (an effect it doesn't model, or an older build of it)." : "The engine couldn't reproduce this play (an effect or forme it doesn't model)."; continue; }
       entry.playedLabels = mine.labels;
       entry.playedScore = mine.score;
       entry.rank = mine.rank;

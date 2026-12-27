@@ -1,4 +1,4 @@
-//! Stockvish Ditto: a player for Showdown's Random Doubles (`gen9championsrandomdoublesbattle`): dealt teams, six a side,
+//! VietVGC Ditto: a player for Showdown's Random Doubles (`gen9championsrandomdoublesbattle`): dealt teams, six a side,
 //! levels, no team preview, the foes unknown until they come out. The simulator and the reading of a battle are `engine/`'s;
 //! the networks, the search and the training are here (v1.0 used the library's search, with the settings below).
 use std::path::{Path, PathBuf};
@@ -14,7 +14,7 @@ pub mod search;
 pub mod table;
 
 /// The model's name, the one place it is written. Its versions are counted apart from the other models'.
-pub const NAME: &str = "Stockvish Ditto";
+pub const NAME: &str = "VietVGC Ditto";
 /// The version that plays, with "-candidate" until it has passed its tests (docs/WORKING_TOGETHER.md). Not the crate's version.
 pub const VERSION: &str = "1.2-candidate";
 

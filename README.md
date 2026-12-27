@@ -1,8 +1,8 @@
-# Stockvish (bản phát triển riêng)
+# VietVGC
 
 Engine Pokémon VGC (đánh đôi) cho **Reg M-D**: cố vấn khi đánh, review replay, chấm điểm thế trận theo luật, và bot chơi trên Pokémon Showdown sau khi đăng ký.
 
-Bản này phát triển từ [Stockvish](https://github.com/hanktwichell/stockvish) của hanktwichell, tách hẳn khỏi repo gốc từ commit
+VietVGC phát triển từ [Stockvish](https://github.com/hanktwichell/stockvish) của hanktwichell, tách hẳn khỏi repo gốc từ commit
 [`8903975509b7ff8988863a84f34c7acebbc6a3d5`](https://github.com/hanktwichell/stockvish/tree/8903975509b7ff8988863a84f34c7acebbc6a3d5) (26/12/2026).
 README gốc nằm ở [`UPSTREAM.md`](UPSTREAM.md); tài liệu của từng phần (`engine/docs/`, `app/docs/`, `teambuilder/docs/`...) giữ nguyên như bản gốc.
 
@@ -22,6 +22,12 @@ README gốc nằm ở [`UPSTREAM.md`](UPSTREAM.md); tài liệu của từng ph
 | `versus/` | Cho các engine và phiên bản đấu nhau; `results/` chỉ còn cấu hình và tóm tắt các trận cũ |
 | `ladder/` | Cấu hình các phiên bản bot (`versions.json`), script ghi kết quả, tổng hợp ván cũ (`games.json`) |
 | `scripts/ladder/` | Script chạy bot trên Showdown |
+
+## Đổi tên
+
+Tên hiển thị của sản phẩm là VietVGC; các engine giữ tên cũ (VietVGC Dragonite, Salamence, Tyranitar, Ditto).
+Còn giữ tên cũ: tài khoản bot của bản gốc trong dữ liệu ladder (Stockvishy, StockvishDragonite...), tên team dạng
+`Stockvish/...`, và tên nội bộ trong code (`STOCKVISH_*`, `window.stockvishApi`, giao thức `stockvish://` và đuôi `.stockvish` của bản desktop).
 
 ## Những gì đã bỏ so với bản gốc
 

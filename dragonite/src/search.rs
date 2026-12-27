@@ -6,7 +6,7 @@
 //! At the root the opponent's hidden sets are several weighted worlds: one strategy of ours across all of them, one
 //! of theirs in each.
 //!
-//! The tree is Stockvish Salamence's (`salamence/src/search.rs` at v1.1). What is changed here: the opponent it expects at the
+//! The tree is VietVGC Salamence's (`salamence/src/search.rs` at v1.1). What is changed here: the opponent it expects at the
 //! root is, for the share the caller gives, a person as Dragonite's model of people sees them, memory of this opponent included.
 use salamence::net::*;
 use std::time::{Duration, Instant};

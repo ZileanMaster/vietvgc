@@ -24,7 +24,7 @@ test('the app on both engines', { timeout: 240_000 }, async t => {
 
     // The settings window reports which engine answered last.
     const opened = app.waitForEvent('window');
-    await menu(app, process.platform === 'darwin' ? 'Stockvish' : 'File', 'Settings…');
+    await menu(app, process.platform === 'darwin' ? 'VietVGC' : 'File', 'Settings…');
     const settings = await opened;
     const status = async () => {
       await settings.evaluate(() => window.dispatchEvent(new Event('focus')));
@@ -102,7 +102,7 @@ test('the app on both engines', { timeout: 240_000 }, async t => {
       console.log(`  simulations in 1.5 s: native on 2 threads ${native}, WebAssembly ${sims(s)}`);
       assert.ok(native > sims(s), `native (${native}) searches more than WebAssembly (${sims(s)})`);
     });
-    await t.test("Stockvish's own search and the Team Finder run on the packed simulator", async () => {
+    await t.test("VietVGC's own search and the Team Finder run on the packed simulator", async () => {
       await page.selectOption('#engine', 'ts');
       await page.evaluate(() => { document.querySelector('#move-results').innerHTML = ''; });
       await page.click('#best-move');

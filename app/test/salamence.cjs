@@ -40,9 +40,9 @@ const { base, start, ready, think } = require('./serve.cjs');
     await teams();
     assert.equal(await page.locator('#engine').inputValue(), 'rust', 'until somebody chooses');
     let r = await best();
-    assert.equal(r.who, 'Stockvish Dragonite'); assert.ok(!loaded.some(u => u.includes('/salamence/')), 'nothing of Salamence is loaded unasked');
+    assert.equal(r.who, 'VietVGC Dragonite'); assert.ok(!loaded.some(u => u.includes('/salamence/')), 'nothing of Salamence is loaded unasked');
     await page.selectOption('#engine', 'salamence'); r = await best();
-    assert.equal(r.who, 'Stockvish Salamence', `${warned.join('; ') || 'no warning'}\n${r.text}`); assert.match(r.text, /From Stockvish Salamence \(Rust/);
+    assert.equal(r.who, 'VietVGC Salamence', `${warned.join('; ') || 'no warning'}\n${r.text}`); assert.match(r.text, /From VietVGC Salamence \(Rust/);
     assert.ok(!/move \d/.test(await page.locator('#move-results .recommend').innerText()));
     assert.ok(await page.locator('#move-results h3:has-text("Opponent") + table tr').count() > 1, 'the likely plays beside it');
     assert.ok(loaded.some(u => u.endsWith('/salamence/vgc.wasm')));
@@ -53,7 +53,7 @@ const { base, start, ready, think } = require('./serve.cjs');
     // All three side by side.
     await page.click('#compare-engines');
     await page.waitForSelector('#move-results h2:has-text("Engines compared")', { timeout: 120000 });
-    assert.deepEqual((await page.locator('#move-results h3').allInnerTexts()).map(t => /^(Stockvish \w+|Built-in search)/.exec(t)[1]), ['Stockvish Dragonite', 'Stockvish Salamence', 'Built-in search']);
+    assert.deepEqual((await page.locator('#move-results h3').allInnerTexts()).map(t => /^(VietVGC \w+|Built-in search)/.exec(t)[1]), ['VietVGC Dragonite', 'VietVGC Salamence', 'Built-in search']);
     const verdict = await page.locator('#move-results .recommend').innerText(); assert.match(verdict, /pick/);
     if (process.argv.includes('--shot')) await page.locator('#move-results').screenshot({ path: 'scratch/compare.png' });
     await page.setViewportSize({ width: 390, height: 800 });
@@ -68,7 +68,7 @@ const { base, start, ready, think } = require('./serve.cjs');
     // Salamence can't be loaded: Dragonite answers, and the card says why.
     await page.route('**/salamence/*', x => x.abort());
     await teams(); assert.equal(await page.locator('#engine').inputValue(), 'salamence', 'the choice is remembered'); r = await best();
-    assert.equal(r.who, 'Stockvish Dragonite'); assert.match(r.text, /Salamence couldn’t be loaded/); assert.ok(warned.some(w => /^Salamence gave way to Dragonite: ./.test(w)), 'and the reason is kept');
+    assert.equal(r.who, 'VietVGC Dragonite'); assert.match(r.text, /Salamence couldn’t be loaded/); assert.ok(warned.some(w => /^Salamence gave way to Dragonite: ./.test(w)), 'and the reason is kept');
     // A build without it offers no such choice, whatever was chosen before.
     await page.route('**/engine/features.json', x => x.fulfill({ json: { ops: ['best', 'plays', 'policy'] } }));
     await teams();

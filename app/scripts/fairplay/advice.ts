@@ -3,7 +3,7 @@
  *
  *   npx tsx scripts/fairplay/advice.ts SHARD/SHARDS [--games N] [--ms 1000]     reads cache/fairplay/out/tour-*.jsonl
  *
- * A separate, longer look with its own seed and everyone's usual stat points, as somebody asking Stockvish during a
+ * A separate, longer look with its own seed and everyone's usual stat points, as somebody asking VietVGC during a
  * game would get. Appends {g, t, s, y} to cache/fairplay/advice-SHARD.jsonl: y is the advised play's place in the
  * decision's list of plays, and v what the look thought of every play in that list (0-10000, -1 if it has no value),
  * for people who ask only on big decisions or pick among several good plays.

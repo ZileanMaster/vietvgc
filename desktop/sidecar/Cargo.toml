@@ -2,7 +2,7 @@
 name = "stockvish-sidecar"
 version = "0.1.0"
 edition = "2021"
-description = "The Stockvish engine as a native process for the desktop app"
+description = "The VietVGC engine as a native process for the desktop app"
 license = "MIT"
 
 [[bin]]

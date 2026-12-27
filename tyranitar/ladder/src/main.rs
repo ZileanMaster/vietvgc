@@ -104,7 +104,7 @@ fn main() {
     for line in std::io::stdin().lock().lines() {
         let Ok(line) = line else { break }; let line = line.trim(); let (cmd, rest) = line.split_once(' ').unwrap_or((line, "")); let words: Vec<&str> = rest.rsplit('}').next().unwrap_or("").split_whitespace().collect();
         let say = match cmd {
-            "vgc" => "id name Stockvish Tyranitar\nvgcok".to_string(), "isready" => "readyok".into(), "quit" => break, "" => continue,
+            "vgc" => "id name VietVGC Tyranitar\nvgcok".to_string(), "isready" => "readyok".into(), "quit" => break, "" => continue,
             "position" | "teampreview" => match serde_json::from_str::<Value>(&rest[..rest.rfind('}').map_or(rest.len(), |i| i + 1)]) {
                 Ok(v) => { t.state = v; if cmd == "position" { continue; } let n = t.worlds.min(6); t.preview(arg(&words, "movetime", 3000), n).unwrap_or_else(|e| format!("info error {e}\nbestmove default")) }
                 Err(e) => { t.state = Value::Null; format!("info error {e}") } },

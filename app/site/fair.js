@@ -36,13 +36,13 @@ const Fair = (() => {
     $('#fair-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  /** How many more matches like these it takes until nearly everybody following Stockvish would be noticed. */
+  /** How many more matches like these it takes until nearly everybody following VietVGC would be noticed. */
   function yet(p) {
     const matches = p.matches, need = study.followed.find(([, c]) => c >= study.least)?.[0];
     return need > p.decisions && matches ? `${say(Math.ceil((need - p.decisions) / (p.decisions / matches)), 'more match', 'more matches')} like ${matches > 1 ? 'these' : 'this'} would be enough to notice nearly everyone who does that.` : 'Add more of their matches.';
   }
   /** What the check would have noticed with this many turns. */
-  const reach = p => `With ${say(p.decisions, 'turn')} the check notices about ${Math.round(p.followed)} in 100 people who follow Stockvish on every turn, and about ${Math.round(p.caught)} in 100 of our own engines playing by themselves. Most other bots go unnoticed.`;
+  const reach = p => `With ${say(p.decisions, 'turn')} the check notices about ${Math.round(p.followed)} in 100 people who follow VietVGC on every turn, and about ${Math.round(p.caught)} in 100 of our own engines playing by themselves. Most other bots go unnoticed.`;
 
   /** The finding in words. With few turns there is little to find, and a high score rests on little. */
   function finding(p) {
@@ -54,18 +54,18 @@ const Fair = (() => {
     return [few ? 'Engine-like, but over few turns' : p.z < study.people.highest[0] ? 'More engine-like than nearly all strong players' : `More engine-like than all ${study.people.count} strong players tested`, flag];
   }
 
-  /** Where strong people, engines and people following Stockvish end up with this many turns, and where this player is. */
+  /** Where strong people, engines and people following VietVGC end up with this many turns, and where this player is. */
   function curves(p) {
     const n = Math.max(p.decisions, 1), { phi, tau } = study.people, v = p.variance / n || study.variance;
     const scale = Math.sqrt(phi * v * n + (tau * n) ** 2), at = e => [e.mean * n / scale, Math.sqrt(e.phi * e.variance * n + (e.tau * n) ** 2) / scale], own = at(study.engines), follow = at(study.followers);
     const lo = -3.2, hi = Math.max(4.2, follow[0] + 2.4 * follow[1], p.z + .6), narrow = innerWidth < 600, W = narrow ? 340 : 640, H = 150, x = z => 10 + (z - lo) / (hi - lo) * (W - 20), peak = Math.max(1, 1 / own[1], 1 / follow[1]);
     const line = (m, s) => { let d = ''; for (let i = 0; i <= 90; i++) { const z = lo + (hi - lo) * i / 90; d += `${i ? 'L' : 'M'}${x(z).toFixed(1)} ${(H - 30 - (H - 58) * Math.exp(-(((z - m) / s) ** 2) / 2) / s / peak).toFixed(1)}`; } return d; };
     const area = d => `${d}L${W - 10} ${H - 30}L10 ${H - 30}Z`, people = line(0, 1), engines = line(...own), followers = line(...follow), me = x(Math.max(lo, Math.min(hi, p.z)));
-    return `<figure class="fair-curves"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score ${p.z.toFixed(1)}. Strong people centre on 0, engines on ${own[0].toFixed(1)} and people following Stockvish on ${follow[0].toFixed(1)} with this many turns.">
+    return `<figure class="fair-curves"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score ${p.z.toFixed(1)}. Strong people centre on 0, engines on ${own[0].toFixed(1)} and people following VietVGC on ${follow[0].toFixed(1)} with this many turns.">
       <path class="people" d="${area(people)}"/><path class="engines" d="${area(engines)}"/><path class="followers" d="${area(followers)}"/><path class="people line" d="${people}"/><path class="engines line" d="${engines}"/><path class="followers line" d="${followers}"/>
       <line class="base" x1="10" x2="${W - 10}" y1="${H - 30}" y2="${H - 30}"/><line class="me" x1="${me}" x2="${me}" y1="16" y2="${H - 30}"/><text class="me" x="${me}" y="12" text-anchor="${me > W - 90 ? 'end' : me < 90 ? 'start' : 'middle'}">${esc(p.name.slice(0, 22))}</text>
       <text x="10" y="${H - 10}">less engine-like</text><text x="${W - 10}" y="${H - 10}" text-anchor="end">more engine-like</text></svg>
-      <figcaption class="small"><span class="key"><i class="people"></i>strong people</span> <span class="key"><i class="engines"></i>engines on their own</span> <span class="key"><i class="followers"></i>people following Stockvish</span> over ${say(p.decisions, 'turn')}</figcaption></figure>`;
+      <figcaption class="small"><span class="key"><i class="people"></i>strong people</span> <span class="key"><i class="engines"></i>engines on their own</span> <span class="key"><i class="followers"></i>people following VietVGC</span> over ${say(p.decisions, 'turn')}</figcaption></figure>`;
   }
 
   function person(p) {
@@ -96,7 +96,7 @@ const Fair = (() => {
       <div class="meta-cols even"><div><div class="scroll-x"><table><tr><th>Matches</th>${study.power.map(p => `<th class="num">${esc(p.name)}</th>`).join('')}</tr>${study.power[0].by.map(([n], i) => `<tr><td>${n}</td>${study.power.map(p => `<td class="num">${p.by[i][1] >= 99.5 ? '99%+' : `${Math.round(p.by[i][1])}%`}</td>`).join('')}</tr>`).join('')}</table></div>
         <p class="muted small">How often each reaches a score of 2.33 after so many matches. ${study.people.highest.filter(z => z >= 2.33).length} of the ${study.people.count} strong people did too, and nothing suggests they had help.</p></div>
       <ul class="facts">${study.text.trust.map(t => `<li>${t}</li>`).join('')}</ul></div>
-      <p class="small"><a href="https://github.com/hanktwichell/stockvish/blob/main/app/docs/BENCHMARKS.md#fair-play" target="_blank" rel="noopener">The method and all results</a></p></div>`;
+      <p class="small"><a href="https://github.com/ZileanMaster/vietvgc/blob/main/app/docs/BENCHMARKS.md#fair-play" target="_blank" rel="noopener">The method and all results</a></p></div>`;
   }
   return { show, start };
 })();

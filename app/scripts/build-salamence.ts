@@ -1,4 +1,4 @@
-// Builds salamence/ (Stockvish Salamence's best move) into web/salamence.wasm, which the local app and the browser build
+// Builds salamence/ (VietVGC Salamence's best move) into web/salamence.wasm, which the local app and the browser build
 // both load beside the Engine's worker. Needs Rust with the wasm32-unknown-unknown target. The result is committed, so
 // most people never run this.
 import { execFileSync } from 'node:child_process';

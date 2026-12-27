@@ -74,7 +74,7 @@ const Coach = (() => {
     if (making) return;
     try {
       if (S.my.team.length !== 6) throw new Error('Paste your team of six in the Battle Assistant first.');
-      if (!useRust() || !(S.rustOps || []).includes('policy')) throw new Error('The opening book needs Stockvish Dragonite and a Pokémon Champions regulation. Choose them at the top.');
+      if (!useRust() || !(S.rustOps || []).includes('policy')) throw new Error('The opening book needs VietVGC Dragonite and a Pokémon Champions regulation. Choose them at the top.');
       const teams = field(S.curated);
       if (!teams.length) throw new Error('There are no tournament lists for this regulation yet.');
       making = true; btn.disabled = true;

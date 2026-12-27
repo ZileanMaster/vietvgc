@@ -1,5 +1,5 @@
 // Our own accounts must not meet on the ladder. Showdown pairs any two players in the queue whose connections come from different
-// addresses, and ours can: on Dec 23, 2026, Stockvishy and Stockvish Bot met 10 times in 13 minutes. Two of ours may search at the
+// addresses, and ours can: on Dec 23, 2026, Stockvishy and VietVGC Bot met 10 times in 13 minutes. Two of ours may search at the
 // same time only while their ratings are too far apart for Showdown to pair them: it allows a gap of 100, plus 1 for every 0.3 s the
 // longer of the two has waited, up to 300, then 1 for every 3 s (matchmakingOK in its server/ladders.ts). Otherwise they take turns.
 // Each account that is searching has a file FILE.on-NAME ({since, rating}, touched every second); FILE.want-NAME: waiting for its turn.

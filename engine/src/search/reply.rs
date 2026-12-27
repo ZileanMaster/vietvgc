@@ -1,7 +1,7 @@
 //! A second look at what the other side will do. The human model (`super::human`) judges each action by what kind of
 //! action it is; by the time the search has tried every pair once, it also knows how well each of their actions would do.
 //! People and bots lean towards actions that work, against what we are likely to play as much as against our best, so
-//! a small network fitted on recorded replies (`tools/train/fit_reply.py`) puts the two together. (The idea is Stockvish
+//! a small network fitted on recorded replies (`tools/train/fit_reply.py`) puts the two together. (The idea is VietVGC
 //! Tyranitar's `foresee`, whose predictions of our ladder's replies were much sharper than ours.)
 use super::{human, nash};
 use crate::dex::dex;

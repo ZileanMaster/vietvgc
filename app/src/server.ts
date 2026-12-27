@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = path.join(ROOT, 'web');
 /** The Engine project's own build if there is one, else the copy the web app ships. The desktop app gives its own (native) engine in VGC_ENGINE_DIST. */
 const ENGINE_DIST = process.env.VGC_ENGINE_DIST || [path.join(ROOT, '..', 'engine', 'web', 'dist'), path.join(ROOT, 'site', 'engine')].find(d => existsSync(path.join(d, 'worker.js'))) || path.join(ROOT, 'site', 'engine');
-/** Stockvish Salamence (scripts/build-salamence.ts), in the Engine's worker: not with another program's engine, which may be faster than this one is as WebAssembly. */
+/** VietVGC Salamence (scripts/build-salamence.ts), in the Engine's worker: not with another program's engine, which may be faster than this one is as WebAssembly. */
 const SALAMENCE = path.join(WEB, 'salamence.wasm'), hasSalamence = () => !process.env.VGC_ENGINE_DIST && existsSync(SALAMENCE);
 const PORT = Number(process.env.PORT || 3000);
 /** 127.0.0.1 by default (this computer only). HOST=0.0.0.0 lets a phone on the same Wi-Fi use it. */
@@ -95,7 +95,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   const url = `http://localhost:${PORT}`;
-  console.log(`\n  Stockvish is running at ${url}\n  (${getPool().size} simulation threads; press Ctrl+C to stop)\n`);
+  console.log(`\n  VietVGC is running at ${url}\n  (${getPool().size} simulation threads; press Ctrl+C to stop)\n`);
   if (HOST !== '127.0.0.1' && HOST !== 'localhost') {
     const lan = Object.values(networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => `http://${a!.address}:${PORT}`);
     if (lan.length) console.log(`  On your phone (same Wi-Fi): ${lan.join('  ')}\n  Anyone on this network can use it while it runs.\n`);

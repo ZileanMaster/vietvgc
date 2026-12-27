@@ -6,7 +6,7 @@ export function buildMenu({ commands: c, settings, mac }) {
   const updatesItem = { label: 'Check for Updates…', click: c.checkUpdates };
   const recent = settings.recent.map(f => ({ label: path.basename(f), toolTip: f, click: () => c.openRecent(f) }));
   return Menu.buildFromTemplate([
-    ...(mac ? [{ label: 'Stockvish', submenu: [{ role: 'about' }, updatesItem, { type: 'separator' }, settingsItem, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' }] }] : []),
+    ...(mac ? [{ label: 'VietVGC', submenu: [{ role: 'about' }, updatesItem, { type: 'separator' }, settingsItem, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' }] }] : []),
     {
       label: 'File',
       submenu: [
@@ -33,6 +33,6 @@ export function buildMenu({ commands: c, settings, mac }) {
       ],
     },
     { role: 'windowMenu' },
-    { role: 'help', submenu: [{ label: 'Stockvish Website', click: c.website }, { label: 'Show Log File', click: c.showLog }, ...(mac ? [] : [updatesItem])] },
+    { role: 'help', submenu: [{ label: 'VietVGC Website', click: c.website }, { label: 'Show Log File', click: c.showLog }, ...(mac ? [] : [updatesItem])] },
   ]);
 }

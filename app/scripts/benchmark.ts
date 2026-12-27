@@ -1,5 +1,5 @@
 /**
- * Benchmark: how often does Stockvish pick what strong players actually clicked?
+ * Benchmark: how often does VietVGC pick what strong players actually clicked?
  *
  *   npm run benchmark -- --format gen9championsvgc2026regmc --replays 20 --quality fast
  *   npm run benchmark -- --format gen9championsvgc2026regmd --set ../engine/bench/shared_regmd_30.txt --replays 30 --sheets open
@@ -95,7 +95,7 @@ async function main() {
   // --set <file> uses a given list instead (one replay id or URL per line, or a JSON array), e.g. the shared set.
   const ids = await replaySet();
   const rust = engine === 'rust' || priorFrom === 'rust' ? new RustHost() : null;
-  console.log(`Stockvish benchmark — ${formatId}, ${ids.length} top-rated replays, ${engine === 'rust' ? `Rust engine ${rustMs} ms` : `${quality} search${priorFrom ? ` + ${priorFrom} prior (opp ${priorOpp}, self ${priorSelf})` : ''}`}, ${sides === 'both' ? 'both players' : "winner's side"}, ${sheets} sheets\n`);
+  console.log(`VietVGC benchmark — ${formatId}, ${ids.length} top-rated replays, ${engine === 'rust' ? `Rust engine ${rustMs} ms` : `${quality} search${priorFrom ? ` + ${priorFrom} prior (opp ${priorOpp}, self ${priorSelf})` : ''}`}, ${sides === 'both' ? 'both players' : "winner's side"}, ${sheets} sheets\n`);
 
   let closedFallback = 0;
   let positions = 0, top1 = 0, top3 = 0, found = 0, monTotal = 0, monAgree = 0, regretSum = 0, regretN = 0, skipped = 0, ms = 0;

@@ -23,7 +23,7 @@ const GAMES = /\n## Logged games\n[\s\S]*?```json\n([\s\S]*?)\n```\s*$/;
 /** Notes on one opponent's team as Markdown: free text to edit anywhere, then the logged games as JSON. */
 export function formatNote(key, note) {
   const [format, species] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
-  const games = note.games?.length ? `\n\n## Logged games\n\nWritten by Stockvish. Edit the notes above, not this part.\n\n\`\`\`json\n${JSON.stringify(note.games, null, 1)}\n\`\`\`\n` : '\n';
+  const games = note.games?.length ? `\n\n## Logged games\n\nWritten by VietVGC. Edit the notes above, not this part.\n\n\`\`\`json\n${JSON.stringify(note.games, null, 1)}\n\`\`\`\n` : '\n';
   return `# ${species.split(',').join(', ')}\n\n<!-- stockvish-notes ${JSON.stringify({ key, format })} -->\n\n${(note.text || '').trimEnd()}${games}`;
 }
 

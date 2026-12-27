@@ -1,4 +1,4 @@
-// Stockvish: a message's "spreads" (the opponent's likely stat points) reach the engine here; the Engine's worker is below.
+// VietVGC: a message's "spreads" (the opponent's likely stat points) reach the engine here; the Engine's worker is below.
 {
   const make = WebAssembly.instantiate, id = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const tell = text => {
@@ -20,7 +20,7 @@
     return { instance: { exports: out } };
   };
 }
-// Stockvish Salamence answers "best" here: the Engine's worker below, with its module's function swapped.
+// VietVGC Salamence answers "best" here: the Engine's worker below, with its module's function swapped.
 {
   const make = WebAssembly.instantiate;
   WebAssembly.instantiate = async (bytes, imports) => {

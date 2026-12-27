@@ -30,5 +30,5 @@ export async function startServer({ payload, cache, env = {}, onExit = () => {},
     await new Promise(r => setTimeout(r, 100));
   }
   stop();
-  throw new Error(`Stockvish's server didn't start (${ended ?? 'no answer after a minute'}).\n\n${output.slice(-1500)}`);
+  throw new Error(`VietVGC's server didn't start (${ended ?? 'no answer after a minute'}).\n\n${output.slice(-1500)}`);
 }

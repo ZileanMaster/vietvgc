@@ -1,6 +1,6 @@
 {
-  "name": "Stockvish — VGC Engine",
-  "short_name": "Stockvish",
+  "name": "VietVGC — VGC Engine",
+  "short_name": "VietVGC",
   "description": "Pokémon VGC team finder, lead advisor and best-move engine.",
   "start_url": "./",
   "scope": "./",

@@ -1,4 +1,4 @@
-// Stockvish: a message's "spreads" (the opponent's likely stat points) reach the engine here; the Engine's worker is below.
+// VietVGC: a message's "spreads" (the opponent's likely stat points) reach the engine here; the Engine's worker is below.
 {
   const make = WebAssembly.instantiate, id = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const tell = text => {

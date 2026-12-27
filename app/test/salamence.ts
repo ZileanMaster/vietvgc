@@ -1,4 +1,4 @@
-// Stockvish Salamence as WebAssembly (salamence/, web/salamence.wasm) in the Engine's worker: its answers are legal plays
+// VietVGC Salamence as WebAssembly (salamence/, web/salamence.wasm) in the Engine's worker: its answers are legal plays
 // with our labels, plays can be asked about by name, and it sees a win on the board.
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

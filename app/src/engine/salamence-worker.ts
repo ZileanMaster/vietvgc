@@ -1,9 +1,9 @@
 /**
- * Stockvish Salamence in the Engine's own worker (engine/web/src/worker.js): the same messages in and out, with
+ * VietVGC Salamence in the Engine's own worker (engine/web/src/worker.js): the same messages in and out, with
  * `best` answered by web/salamence.wasm (salamence/, built by scripts/build-salamence.ts). The worker loads `vgc.wasm` from its own
  * folder, so this one is served beside that module, as salamence/worker.js and salamence/vgc.wasm.
  */
-export const salamenceWorker = (engineWorker: string) => `// Stockvish Salamence answers "best" here: the Engine's worker below, with its module's function swapped.
+export const salamenceWorker = (engineWorker: string) => `// VietVGC Salamence answers "best" here: the Engine's worker below, with its module's function swapped.
 {
   const make = WebAssembly.instantiate;
   WebAssembly.instantiate = async (bytes, imports) => {

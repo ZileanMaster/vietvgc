@@ -6,7 +6,7 @@ const FMT = 'gen9championsvgc2026regmd', R = require('path').join(__dirname, '..
 const teams = [];
 for (const b of fs.readFileSync(`${R}/engine/teams/recommended.txt`, 'utf8').split(/^(?====)/m).filter(b => b.trim())) {
   const [head, ...rest] = b.split('\n');
-  const name = head.replace(/^=+\s*(\[[^\]]*\]\s*)?|\s*=+\s*$/g, '').replace(/^Recommended (\S+) \((.*)\)$/, 'Stockvish $1 ($2)');
+  const name = head.replace(/^=+\s*(\[[^\]]*\]\s*)?|\s*=+\s*$/g, '').replace(/^Recommended (\S+) \((.*)\)$/, 'VietVGC $1 ($2)');
   const orig = head.replace(/^=+\s*(\[[^\]]*\]\s*)?|\s*=+\s*$/g, '');
   teams.push({name, paste: rest.join('\n').trim(), id: 'engine/recommended/' + (orig.match(/^Recommended (\S+)/) || [, orig])[1], source: 'engine/teams/recommended.txt', orig});
 }
@@ -21,12 +21,12 @@ for (const f of fs.readdirSync(`${R}/teambuilder/teams`).filter(f => f.endsWith(
   teams.push({id: f.replace(/\.txt$/, ''), source: `teambuilder/teams/${f}`, orig: t.match(/^# (.*)/)[1].trim(), name: t.match(/^# (.*)/)[1].trim(), paste: t.split('\n').filter(l => !l.startsWith('#')).join('\n').trim()});
 }
 // team S first: it's the one the bots play
-teams.sort((a, b) => (b.name.startsWith('Stockvish S ') ? 1 : 0) - (a.name.startsWith('Stockvish S ') ? 1 : 0));
+teams.sort((a, b) => (b.name.startsWith('VietVGC S ') ? 1 : 0) - (a.name.startsWith('VietVGC S ') ? 1 : 0));
 const v = TeamValidator.get(FMT); let bad = 0;
 for (const t of teams) {
   const sets = Teams.import(t.paste);
   const p = v.validateTeam(sets);
-  t.name = t.name.replace(/\s*\/\s*/g, ' + ').replace(/^Stockvish /, 'Team ');
+  t.name = t.name.replace(/\s*\/\s*/g, ' + ').replace(/^VietVGC /, 'Team ');
   console.log(`${sets.length} mons  ${p ? 'INVALID: ' + p.join('; ') : 'valid'}  ${t.name}`);
   if (p) bad++;
 }

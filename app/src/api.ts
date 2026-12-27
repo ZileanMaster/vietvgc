@@ -44,9 +44,9 @@ const RUST_MS: Record<string, number> = { fast: 1500, normal: 4000, deep: 10000 
 /** The review's Rust engine when the request asks for it (body.engine === 'rust'), else undefined. */
 async function rustFor(body: any, formatId: string): Promise<RustReview | undefined> {
   if (body.engine !== 'rust') return undefined;
-  if (!getFormat(formatId).champions) throw new Error('Stockvish Dragonite covers Pokémon Champions regulations only. Pick the built-in search for this game.');
+  if (!getFormat(formatId).champions) throw new Error('VietVGC Dragonite covers Pokémon Champions regulations only. Pick the built-in search for this game.');
   const engine = await rustProvider?.();
-  if (!engine) throw new Error("Stockvish Dragonite isn't built here. Pick the built-in search, or build it (cd engine/web && node build.js).");
+  if (!engine) throw new Error("VietVGC Dragonite isn't built here. Pick the built-in search, or build it (cd engine/web && node build.js).");
   return { engine, ms: Number(body.ms) || RUST_MS[body.quality] || RUST_MS.fast };
 }
 
@@ -104,7 +104,7 @@ function loadReplay(source: string) {
       let format;
       try { format = getFormat(replay.formatId); } catch {
         try { format = getFormat(replay.formatId.replace(/bo3$/, '')); } catch {
-          throw new Error(`Stockvish doesn't support ${replay.formatName || replay.formatId || 'this format'} (only VGC regulations from 2024 on).`);
+          throw new Error(`VietVGC doesn't support ${replay.formatName || replay.formatId || 'this format'} (only VGC regulations from 2024 on).`);
         }
       }
       if (!replay.turns.length) throw new Error('That log has no turns yet.');
@@ -393,7 +393,7 @@ export async function handleApi(method: string, p: string, query: URLSearchParam
         if (!list.length) throw new Error(`No public best-of-three ${getFormat(format).name} replays found for ${player}.`);
       }
       const { engine } = (await rustFor({ engine: 'rust' }, format))!;
-      return checkFairPlay(engine, list.map((x, i) => ({ id: /^https?:|^[a-z0-9]+-\d+/.test(x) ? x.replace(/^.*\//, '') : `game ${i + 1}`, load: async () => { const l = await loadReplay(x); if (!getFormat(l.formatId).champions) throw new Error('Stockvish Dragonite covers Pokémon Champions regulations only'); return l; } })), user || undefined, prog);
+      return checkFairPlay(engine, list.map((x, i) => ({ id: /^https?:|^[a-z0-9]+-\d+/.test(x) ? x.replace(/^.*\//, '') : `game ${i + 1}`, load: async () => { const l = await loadReplay(x); if (!getFormat(l.formatId).champions) throw new Error('VietVGC Dragonite covers Pokémon Champions regulations only'); return l; } })), user || undefined, prog);
     });
     return send(200, { id: job.id });
   }

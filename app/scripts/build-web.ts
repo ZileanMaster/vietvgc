@@ -149,7 +149,7 @@ async function main() {
   writeFileSync(indexPath, html
     .replace('<script src="app.js"></script>', '<script src="web-api.js"></script>\n  <script src="app.js"></script>')
     // On the project site the logo links back to the overview (site/ sits at /app/site/).
-    .replace(brand, '<a class="brand" href="../../" title="Stockvish project home">$1</a>'));
+    .replace(brand, '<a class="brand" href="../../" title="VietVGC project home">$1</a>'));
 
   const result = await build({
     entryPoints: { 'api-worker': path.join(WEB_SRC, 'api-worker.ts'), 'sim-worker': path.join(WEB_SRC, 'sim-worker.ts') },
@@ -178,7 +178,7 @@ async function main() {
   // Packages bundled into the scripts (Showdown's simulator above all) keep their own licences: their notices go along.
   const bundled = new Set(Object.keys(result.metafile!.inputs).flatMap(f => f.match(/.*node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0] ?? []));
   if (![...bundled].some(d => d.endsWith('/pokemon-showdown'))) throw new Error('build-web: Showdown is not among the bundled packages; the licence notices would miss it');
-  writeFileSync(path.join(OUT, 'LICENSES.txt'), 'Stockvish is under the GNU AGPL, version 3: https://github.com/hanktwichell/stockvish\n'
+  writeFileSync(path.join(OUT, 'LICENSES.txt'), 'VietVGC is under the GNU AGPL, version 3: https://github.com/ZileanMaster/vietvgc\n'
     + 'Its scripts here include the packages below, under their own licences. The fonts and the text recognition have theirs in fonts/ and ocr/.\n'
     + [...bundled].sort().map(d => {
       const dir = path.resolve(d);
@@ -216,7 +216,7 @@ async function main() {
     // Which ops this build answers, so the page doesn't have to try one to find out (e.g. `policy`).
     const worker = readFileSync(path.join(OUT, 'engine/worker.js'), 'utf8');
     writeFileSync(path.join(OUT, 'engine/features.json'), JSON.stringify({ ops: workerOps(worker), salamence: true }));
-    // Stockvish Salamence, in a copy of that worker.
+    // VietVGC Salamence, in a copy of that worker.
     mkdirSync(path.join(OUT, 'salamence'));
     writeFileSync(path.join(OUT, 'salamence/worker.js'), spreadsWorker(salamenceWorker(worker)));
     writeFileSync(path.join(OUT, 'engine/worker.js'), spreadsWorker(worker));

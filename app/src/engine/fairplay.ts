@@ -3,7 +3,7 @@
  *
  * After Ken Regan's method for chess. Playing well isn't evidence by itself: some positions play themselves, and good
  * people find good moves. So there are two models of how likely each legal play is in a position, one fitted to
- * tournament and top ladder players, one to engines, other people's bots and simulated people who follow Stockvish
+ * tournament and top ladder players, one to engines, other people's bots and simulated people who follow VietVGC
  * (scripts/fairplay, fairplay-model.json). A decision's evidence is how much likelier the play is from
  * somebody who asks an engine on some turns, in bits, and turns on which people often go wrong count more. The human
  * model also says how much evidence a person would give by chance in the very same positions, which turns the sum into
@@ -101,7 +101,7 @@ export interface FairPerson {
   oneIn: number;
   /** Over the open turns (game not decided) with the whole play in the log: win chance given up, share of engine picks. */
   open: number; givenUp: number | null; picks: number | null;
-  /** How often the check notices, with this many turns and in per cent: engines playing on their own, and people who follow Stockvish on every turn. What "nothing unusual" is worth. */
+  /** How often the check notices, with this many turns and in per cent: engines playing on their own, and people who follow VietVGC on every turn. What "nothing unusual" is worth. */
   caught: number; followed: number;
   turns: FairTurn[];
 }

@@ -1,5 +1,5 @@
 'use strict';
-/* Stockvish front end: plain JS, talks to the local server's /api. */
+/* VietVGC front end: plain JS, talks to the local server's /api. */
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -24,7 +24,7 @@ const S = {
 };
 
 /** The engines' names for people. The owner names the models; the ids are 'rust' (Dragonite), 'salamence' and 'ts'. In full in sentences: Dragonite and Salamence are also Pokémon on people's teams. */
-const DRAGONITE = 'Stockvish Dragonite', SALAMENCE = 'Stockvish Salamence', BUILT_IN = 'built-in search';
+const DRAGONITE = 'VietVGC Dragonite', SALAMENCE = 'VietVGC Salamence', BUILT_IN = 'built-in search';
 
 const STATUSES = [['', 'Healthy'], ['brn', 'Burned'], ['par', 'Paralyzed'], ['slp', 'Asleep'], ['psn', 'Poisoned'], ['tox', 'Badly poisoned'], ['frz', 'Frozen']];
 const WEATHERS = [['', 'None'], ['sunnyday', 'Sun'], ['raindance', 'Rain'], ['sandstorm', 'Sand'], ['snowscape', 'Snow'], ['desolateland', 'Harsh sun'], ['primordialsea', 'Heavy rain'], ['deltastream', 'Strong winds']];
@@ -639,7 +639,7 @@ async function reviewPlayer() {
     <td>${gradeBadge(t.grade)}</td><td class="num">−${t.regret}</td><td>${open(t.gameId, t.side, t.turn)}</td></tr>`).join('');
   box.innerHTML = `<div class="review">
     <div class="review-head">
-      <div><div class="muted small">Stockvish analysis · ${p.games.length} game${p.games.length === 1 ? '' : 's'}</div><b>${esc(p.player)}</b>
+      <div><div class="muted small">VietVGC analysis · ${p.games.length} game${p.games.length === 1 ? '' : 's'}</div><b>${esc(p.player)}</b>
         <div class="muted small">${p.record.won}–${p.record.lost}</div></div>
       <div class="accuracy"><span class="big-num">${p.accuracy ?? '—'}</span><span class="muted small">accuracy</span></div>
       ${gradeCounts(p.counts)}
@@ -853,14 +853,14 @@ function showReview(r) {
       <td><button class="small" data-review-turn="${t.turn}">Board</button></td></tr>`).join('');
   box.innerHTML = `<div class="review">
     <div class="review-head">
-      <div><div class="muted small">Stockvish analysis${r.engine === 'rust' ? ' · Dragonite' : ''}</div><b>${esc(r.player)}</b></div>
+      <div><div class="muted small">VietVGC analysis${r.engine === 'rust' ? ' · Dragonite' : ''}</div><b>${esc(r.player)}</b></div>
       <div class="accuracy"><span class="big-num">${r.accuracy ?? '—'}</span><span class="muted small">accuracy</span></div>
       ${gradeCounts(r.counts)}
     </div>
     ${evalGraph(r)}
     <table><tr><th class="num">Turn</th><th>Played</th><th>Engine's best</th><th>Verdict</th><th class="num">Cost</th><th class="num">Position</th><th></th></tr>${rows}</table>
     <p class="muted small">The graph and Position = how good the position was for ${esc(r.player)} at the start of each turn (50 = even), with the engine's best play; click it to load that turn. ${r.engine === 'rust'
-      ? "Cost = win-chance points Stockvish Dragonite's search thinks the play gave up against its best. A play it leaves out of its own search, like not Mega Evolving, is searched too. A Mistake costs 7 points or more, a Blunder 15, and a Miss lets a winning position go to about even; between a Good move and a Mistake there is no mark. Great and Brilliant are best plays that at most 10 and 3 in 100 players would find."
+      ? "Cost = win-chance points VietVGC Dragonite's search thinks the play gave up against its best. A play it leaves out of its own search, like not Mega Evolving, is searched too. A Mistake costs 7 points or more, a Blunder 15, and a Miss lets a winning position go to about even; between a Good move and a Mistake there is no mark. Great and Brilliant are best plays that at most 10 and 3 in 100 players would find."
       : 'Cost = position points the engine thinks the play gave up against its best, looking two turns ahead.'} In a decided position it counts half toward the verdict. Doubles turns are guessing games, so a play the engine's own mix uses is never marked below Good. ${(r.ms / 1000).toFixed(0)}s.</p>
   </div>`;
   const pick = turn => {
@@ -1895,7 +1895,7 @@ async function openPlayPanel() {
 
 /**
  * Practice mode: the opponent's reply, drawn from a model of their play. The Rust build's model of how
- * people play when it's there (fast, human-like), else Stockvish's search (its mix of replies).
+ * people play when it's there (fast, human-like), else VietVGC's search (its mix of replies).
  */
 async function engineReply(P) {
   const plays = [];
@@ -1908,7 +1908,7 @@ async function engineReply(P) {
         const labels = pos.wordsOpp[actionWords(words || '')];
         if (labels) plays.push({ labels, p });
       }
-      source = 'Stockvish Dragonite’s model of how people play';
+      source = 'VietVGC Dragonite’s model of how people play';
     } catch { /* fall back to the search */ }
   }
   if (!plays.length) {
@@ -2386,7 +2386,7 @@ const guessNote = (pos, looks = Infinity) => pos.guesses?.length ? `Closed sheet
 
 /**
  * The Engine project's model of human play for both sides of this board (its `policy` op: no
- * search, so quick), for Stockvish's own search to use as a prior. Undefined when the Rust engine
+ * search, so quick), for VietVGC's own search to use as a prior. Undefined when the Rust engine
  * isn't available or its build has no policy op yet.
  */
 async function humanPolicy() {
@@ -2625,7 +2625,7 @@ async function moveAnswer({ r, pos, looks, oppTop, oppTotal, key, turn, ms, who 
         <table><tr><th>Play</th><th class="num">Likelihood</th></tr>
         ${oppTop.map(o => `<tr><td>${o.labels.map(l => `<span class="play-line">${esc(l)}</span>`).join('')}</td>${shareCell(Math.round(o.p / oppTotal * 1000) / 10)}</tr>`).join('')}
         </table>
-        <p class="muted small">How people tend to play here, from Stockvish Dragonite's model of human play (no search).</p>
+        <p class="muted small">How people tend to play here, from VietVGC Dragonite's model of human play (no search).</p>
       </div>` : ''}
     </div>`;
 }
@@ -2834,7 +2834,7 @@ async function sharePosition() {
     $('.share-link', status).select();
   }
   status.title = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)
-    ? 'This link opens this computer\'s Stockvish, so it works for others only on the same network. Links from the web version work anywhere.' : '';
+    ? 'This link opens this computer\'s VietVGC, so it works for others only on the same network. Links from the web version work anywhere.' : '';
   setTimeout(() => { if (status.textContent === 'Link copied.') status.textContent = ''; }, 4000);
 }
 
@@ -2845,7 +2845,7 @@ async function openSharedPosition(packed) {
     pos = JSON.parse(await inflate(fromB64url(packed)));
     if (pos.v !== 1 || !pos.board) throw new Error('unknown link version');
   } catch (e) {
-    document.querySelector('main').insertAdjacentHTML('afterbegin', `<div class="card error">That position link is damaged or from a newer Stockvish (${esc(e.message)}).</div>`);
+    document.querySelector('main').insertAdjacentHTML('afterbegin', `<div class="card error">That position link is damaged or from a newer VietVGC (${esc(e.message)}).</div>`);
     parseMine(); parseOpp();
     return;
   }

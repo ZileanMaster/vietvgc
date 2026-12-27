@@ -151,8 +151,8 @@ a{color:var(--accent);text-underline-offset:3px}
 <body>
 <header class="site-head" id="site-head" hidden>
   <div class="in">
-    <a class="home" href="../../"><img src="../../app/web/img/dracovish.png" alt="">Stockvish</a>
-    <nav aria-label="Stockvish">
+    <a class="home" href="../../"><img src="../../app/web/img/dracovish.png" alt="">VietVGC</a>
+    <nav aria-label="VietVGC">
       <a href="../../app/">App</a>
       <a href="../../review/">Game review</a>
       <a href="../../teams/" aria-current="page">Team ratings</a>
@@ -515,7 +515,7 @@ if (D.forecast) {
 	$('fc-prep').innerHTML = `<thead><tr><th>Team</th><th>Expected win rate</th></tr></thead><tbody>${F.prep.map(p => `<tr><th scope="row">${esc(p.name)}</th>${cellv(p.expected)}</tr>`).join('')}</tbody>`;
 }
 
-// The site's header, whose links only work on the Stockvish site: the page is served from teambuilder/site/ (and /teams/
+// The site's header, whose links only work on the VietVGC site: the page is served from teambuilder/site/ (and /teams/
 // forwards there). It stays hidden elsewhere, e.g. in the Claude artifact copy.
 $('site-head').hidden = !/\/teambuilder\/site\/(index\.html)?$/.test(location.pathname);
 $('log').innerHTML = D.changelog.map(c => `<li><time>${esc(date(c.date))}</time><span>${esc(c.text)}</span></li>`).join('');

@@ -1,4 +1,4 @@
-//! Stockvish Dragonite 2: `engine/`'s program (its command loop, reading of a battle, team preview, model of how people play, memory of
+//! VietVGC Dragonite 2: `engine/`'s program (its command loop, reading of a battle, team preview, model of how people play, memory of
 //! opponents, play styles) with another way of choosing moves: a tree that grows over the choices a policy network thinks likely
 //! (`search.rs`), instead of Dragonite 1's full table of one turn with a look ahead.
 use salamence::facts::key;

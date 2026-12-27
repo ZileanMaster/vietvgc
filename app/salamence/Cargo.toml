@@ -2,7 +2,7 @@
 name = "salamence-web"
 version = "0.1.0"
 edition = "2021"
-description = "Stockvish Salamence's best move for the app, as WebAssembly"
+description = "VietVGC Salamence's best move for the app, as WebAssembly"
 license = "AGPL-3.0-only"
 
 [lib]

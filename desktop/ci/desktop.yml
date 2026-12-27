@@ -56,7 +56,7 @@ jobs:
           name: installers-${{ matrix.os }}
           if-no-files-found: error
           path: |
-            desktop/release/Stockvish-*
+            desktop/release/VietVGC-*
             desktop/release/latest*.yml
 
   publish:
@@ -70,9 +70,9 @@ jobs:
         with: { path: out, merge-multiple: true }
       - name: Update the release that installed apps read
         run: |
-          gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --target "$GITHUB_SHA" --latest=false --title "Stockvish for desktop" --notes "The newest desktop app. Installed copies update from here."
+          gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --target "$GITHUB_SHA" --latest=false --title "VietVGC for desktop" --notes "The newest desktop app. Installed copies update from here."
           old=$(gh release view desktop-latest --json assets --jq '.assets[].name')
           # The installers first, then the files that announce them; old installers go last.
-          gh release upload desktop-latest --clobber out/Stockvish-*
+          gh release upload desktop-latest --clobber out/VietVGC-*
           gh release upload desktop-latest --clobber out/latest*.yml
           for f in $old; do [ -e "out/$f" ] || gh release delete-asset desktop-latest "$f" --yes; done

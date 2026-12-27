@@ -1,5 +1,5 @@
 /**
- * Fair play study: whole matches in Showdown's simulator in which one player follows Stockvish, knowing what a player
+ * Fair play study: whole matches in Showdown's simulator in which one player follows VietVGC, knowing what a player
  * knows (their own stat points, their own log), while the check later sees only the public log. The other player draws
  * from the engine's model of human play, so the check's score for them should be about nothing.
  *

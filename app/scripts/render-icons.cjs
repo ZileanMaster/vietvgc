@@ -1,4 +1,4 @@
-// Renders the Stockvish app icon (direction B) to PNGs with Playwright: node scripts/render-icons.cjs
+// Renders the VietVGC app icon (direction B) to PNGs with Playwright: node scripts/render-icons.cjs
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

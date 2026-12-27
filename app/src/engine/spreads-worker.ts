@@ -11,7 +11,7 @@ import type { StatsTable } from '../ps.ts';
 export interface MonSpreads { species: string; sets: { w: number; evs: StatsTable }[] }
 
 /** What goes before and after the worker's own source. */
-export const SPREADS: [string, string] = [`// Stockvish: a message's "spreads" (the opponent's likely stat points) reach the engine here; the Engine's worker is below.
+export const SPREADS: [string, string] = [`// VietVGC: a message's "spreads" (the opponent's likely stat points) reach the engine here; the Engine's worker is below.
 {
   const make = WebAssembly.instantiate, id = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const tell = text => {

@@ -2,7 +2,7 @@
 name = "dragonite"
 version = "0.1.0"
 edition = "2021"
-description = "Stockvish Dragonite 2: Dragonite's team preview and model of people, with a growing tree for the moves"
+description = "VietVGC Dragonite 2: Dragonite's team preview and model of people, with a growing tree for the moves"
 license = "AGPL-3.0-only"
 
 [[bin]]

@@ -31,7 +31,7 @@ if (location.pathname === '/') {
           setTimeout(() => { document.querySelector('#share-status').textContent = ''; });
           return;
         }
-        await copy(text.startsWith(own) ? 'https://hanktwichell.github.io/stockvish/app/site/' + text.slice(own.length) : text);
+        await copy(text.startsWith(own) ? 'https://zileanmaster.github.io/vietvgc/app/site/' + text.slice(own.length) : text);
       };
       /** The board and both teams as the page's own share link (#pos=...), or null without a board. */
       Object.defineProperty(window, '__stockvishPosition', { value: () => new Promise(resolve => {
