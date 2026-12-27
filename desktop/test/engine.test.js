@@ -35,11 +35,19 @@ test('the app on both engines', { timeout: 240_000 }, async t => {
       await page.evaluate(() => { document.querySelector('#move-results').innerHTML = ''; });
       await page.click('#best-move');
       await page.waitForSelector('#move-results .recommend', { timeout: 60_000 });
+      // The answer shows early and the search goes on: wait for its end.
+      await page.waitForSelector('#move-results .thinking .clock', { state: 'hidden', timeout: 60_000 });
       assert.match(await page.locator('#move-results h2').innerText(), /Rust engine|Dragonite/);
       assert.ok(await page.locator('#move-results h3:has-text("Opponent") + table tr').count() > 1, "the opponent's likely plays are there");
       return page.locator('#move-results .recommend').innerText();
     };
-    const sims = s => Number(/([\d,. ]+) simulations/.exec(s)[1].replace(/\D/g, ''));
+    // To compare the engines, ask each about the same turn with the same time. The page's own first look is too short:
+    // on a slow machine it holds nothing but the first pass, which is the same number of simulations on both.
+    const measure = () => page.evaluate(async () => {
+      const pos = await api('/api/engine-position', { board: engineBoard() });
+      const body = JSON.stringify({ op: 'best', log: pos.log, request: pos.request, sheets: pos.sheets, teams: pos.teams, ms: 1500, top: 5 });
+      return (await fetch('/desktop/engine', { method: 'POST', body })).json();
+    });
 
     await t.test('team preview', async () => {
       await page.click('#analyse-preview');
@@ -52,7 +60,9 @@ test('the app on both engines', { timeout: 240_000 }, async t => {
     let native;
     await t.test('Best move, native', async () => {
       assert.ok((await bestMove()).trim());
-      native = sims(await status());
+      const r = await measure();
+      assert.equal(r.engine, 'native');
+      native = r.sims;
       await shot(page, 'best-move');
       await shot(settings, 'settings');
     });
@@ -99,8 +109,10 @@ test('the app on both engines', { timeout: 240_000 }, async t => {
       assert.ok((await bestMove()).trim());
       const s = await status();
       assert.match(s, /running as WebAssembly/);
-      console.log(`  simulations in 1.5 s: native on 2 threads ${native}, WebAssembly ${sims(s)}`);
-      assert.ok(native > sims(s), `native (${native}) searches more than WebAssembly (${sims(s)})`);
+      const r = await measure();
+      assert.equal(r.engine, 'wasm');
+      console.log(`  simulations in 1.5 s: native on 2 threads ${native}, WebAssembly ${r.sims}`);
+      assert.ok(native > r.sims, `native (${native}) searches more than WebAssembly (${r.sims})`);
     });
     await t.test("VietVGC's own search and the Team Finder run on the packed simulator", async () => {
       await page.selectOption('#engine', 'ts');
