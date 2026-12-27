@@ -4,8 +4,11 @@
 use crate::dex::dex;
 use crate::logmatch::match_act;
 use crate::position::from_json;
+use crate::rng::FixedRng;
 use crate::search::{search_multi_with, SearchParams};
 use crate::sim::choice::{Choice, SlotChoice};
+use crate::sim::damage::ActiveMove;
+use crate::sim::Ctx;
 use crate::state::{Battle, Pos, RequestKind};
 use serde_json::{json, Value};
 
@@ -40,6 +43,98 @@ pub fn describe(b: &Battle, side: usize, c: &Choice) -> String {
         parts.push(format!("{who}: {what}"));
     }
     parts.join("; ")
+}
+
+/// One move's damage on one Pokémon as the position stands (a middle roll, no crit; accuracy and Protect not counted):
+/// `pct` of the target's maximum HP, and whether it is enough for a KO from its current HP.
+fn hit(b: &Battle, p: Pos, am: &ActiveMove, t: Pos, spread: bool) -> Option<(u32, bool)> {
+    let mut c = *b;
+    let mut rng = FixedRng { f: 0.5 };
+    let dmg = c.get_damage(&mut Ctx::new(&mut rng), p, t, am)?.damage;
+    let dmg = if spread { dmg * 3 / 4 } else { dmg };
+    let m = b.mon(t)?;
+    Some(((dmg * 100 / (m.maxhp as u32).max(1)).min(100), dmg >= m.hp as u32))
+}
+
+/// What one Pokémon's action does, for the review page to explain a choice with: the move, whom it hits and how hard,
+/// its priority, and whether the user is faster than the target.
+fn action_facts(b: &Battle, p: Pos, c: SlotChoice) -> Value {
+    let d = dex();
+    match c {
+        SlotChoice::Pass => json!({"kind": "pass"}),
+        SlotChoice::Switch(i) => json!({"kind": "switch", "to": d.sp(b.sides[p.side as usize].mons[i as usize].species).name}),
+        SlotChoice::Move { slot, target, mega } => {
+            if slot >= 4 {
+                return json!({"kind": "move", "move": "Struggle"});
+            }
+            let mut c = *b;
+            let mut rng = FixedRng { f: 0.5 };
+            let mut cx = Ctx::new(&mut rng);
+            if mega {
+                c.mega_evolve(&mut cx, p);
+            }
+            let id = c.m(p).moves[slot as usize];
+            let priority = c.move_priority(p, slot, &mut cx).0;
+            let foes: Vec<Pos> = (0..2).map(|k| Pos::new(1 - p.side as usize, k)).filter(|&t| c.is_active_alive(t)).collect();
+            let spread = d.mv(id).target.is_spread();
+            let targets: Vec<Pos> = if spread {
+                foes.clone()
+            } else if target > 0 {
+                vec![Pos::new(1 - p.side as usize, (target - 1) as usize)]
+            } else {
+                vec![]
+            };
+            let am = ActiveMove::new(id);
+            let hits: Vec<Value> = targets
+                .iter()
+                .filter(|&&t| c.is_active_alive(t))
+                .filter_map(|&t| {
+                    let (pct, ko) = hit(&c, p, &am, t, spread && foes.len() > 1)?;
+                    Some(json!({"target": mon_name(&c, t), "pct": pct, "ko": ko, "faster": c.action_speed(p) > c.action_speed(t)}))
+                })
+                .collect();
+            json!({"kind": "move", "move": d.mv(id).name, "mega": mega, "priority": priority, "spread": spread,
+                "to": if target > 0 && !spread { Some(mon_name(&c, Pos::new(1 - p.side as usize, (target - 1) as usize))) } else { None },
+                "hits": hits})
+        }
+    }
+}
+
+/// The hardest hit either opposing Pokémon had on `p` as the position stands, from the moves on its sheet.
+fn threat(b: &Battle, p: Pos) -> Option<Value> {
+    let d = dex();
+    let mut best: Option<(u32, bool, Value)> = None;
+    for k in 0..2 {
+        let f = Pos::new(1 - p.side as usize, k);
+        if !b.is_active_alive(f) {
+            continue;
+        }
+        let two = (0..2).filter(|&j| b.is_active_alive(Pos::new(p.side as usize, j))).count() > 1;
+        for &id in b.m(f).moves.iter() {
+            if (id as usize) == 0 {
+                continue;
+            }
+            let Some((pct, ko)) = hit(b, f, &ActiveMove::new(id), p, two && d.mv(id).target.is_spread()) else { continue };
+            if best.as_ref().map_or(true, |x| (ko, pct) > (x.1, x.0)) {
+                best = Some((pct, ko, json!({"by": mon_name(b, f), "move": d.mv(id).name, "pct": pct, "ko": ko,
+                    "faster": b.action_speed(f) > b.action_speed(p)})));
+            }
+        }
+    }
+    best.map(|x| x.2)
+}
+
+/// For each of the side's Pokémon whose action differs from the engine's: both actions and the threat it was under.
+fn facts(b: &Battle, side: usize, played: &Choice, best: &Choice) -> Vec<Value> {
+    (0..2)
+        .filter_map(|k| {
+            let p = Pos::new(side, k);
+            (b.is_active_alive(p) && played.slots[k] != best.slots[k]).then(|| {
+                json!({"who": mon_name(b, p), "played": action_facts(b, p, played.slots[k]),
+                    "best": action_facts(b, p, best.slots[k]), "threat": threat(b, p)})
+            })
+        })
+        .collect()
 }
 
 pub fn verdict(loss: f32) -> &'static str {
@@ -82,7 +177,8 @@ pub fn actual_choice(b: &Battle, side: usize, acts: &serde_json::Value) -> Optio
 /// `side`, `p1_win` (player 1's win chance, both sides at equilibrium), `value` (the side's, against the
 /// opponent's likely play), `played`, `played_value`, `best`, `best_value`, `loss`, `verdict`, `sims`, `rank` (the
 /// played choice's rank among the `choices` searched, 1 = the top play), `slot_match` (per Pokémon that chose,
-/// whether its action matches the top play's). Empty when the
+/// whether its action matches the top play's), `facts` (for each that differs: what both actions do, see
+/// `facts`). Empty when the
 /// record's state can't be read or nobody chose.
 pub fn review_record(v: &Value, params: &SearchParams, only_side: Option<usize>) -> Vec<Value> {
     let mut out = vec![];
@@ -117,6 +213,7 @@ pub fn review_record(v: &Value, params: &SearchParams, only_side: Option<usize>)
             "best": describe(b, s, &r.choices[bi]), "best_value": bv, "same": bi == ai,
             "loss": loss, "verdict": verdict(loss), "sims": r.sims,
             "rank": rank, "choices": r.choices.len(), "slot_match": slots,
+            "facts": facts(b, s, &act, &r.choices[bi]),
         }));
     }
     out

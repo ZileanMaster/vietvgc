@@ -3,14 +3,21 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const pct = x => Math.round(100 * x);
-  const svgNS = 'http://www.w3.org/2000/svg';
+  const V = globalThis.VI;
+  const num1 = x => (100 * x).toFixed(1).replace('.', ',');
+  // the engine's words for a choice, in Vietnamese (the names stay as they are)
+  const say = s => String(s).replace(/ -> /g, ' → ').replace(/: switch to /g, ': đổi sang ').replace(/: pass\b/g, ': bỏ lượt');
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = V[el.dataset.t];
+  for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', V[el.dataset.tLabel]);
+  $('log').placeholder = V.input_hint;
+  $('limits').innerHTML = V.limits.map(l => `<li>${esc(l)}</li>`).join('');
 
   let game = {teams: null, names: {p1: '', p2: ''}, winner: null, rows: [], sample: true, replay: ''};
   let worker = null;
 
   const who = s => {
     const n = game.names[s === 0 ? 'p1' : 'p2'];
-    return n ? `${s === 0 ? 'P1' : 'P2'} ${n}` : `Player ${s + 1}`;
+    return n ? `${s === 0 ? 'P1' : 'P2'} ${n}` : V.player_n(s + 1);
   };
 
   // one point per turn: player 1's win chance before it (the first row of the turn)
@@ -57,7 +64,7 @@
         parts.push(`<text x="${lx}" y="${y(v) + (above ? -14 - 17 * k : 24 + 17 * k)}" text-anchor="middle" style="fill:${col};font-weight:700">P${r.side + 1} −${pct(r.loss)}</text>`);
       }
     } else {
-      parts.push(`<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No turns yet</text>`);
+      parts.push(`<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${V.no_turns_yet}</text>`);
     }
     svg.innerHTML = parts.join('');
   }
@@ -72,31 +79,33 @@
       const i = pts.findIndex(p => p[0] === best.turn);
       const after = pts[i + 1] ? pct(pts[i + 1][1]) : null;
       const before = i >= 0 ? pct(pts[i][1]) : null;
-      $('finding').textContent = `${who(best.side)}'s ${best.verdict} on turn ${best.turn} cost ${pct(best.loss)} points of win chance` +
-        (after !== null && before !== null ? `: player 1 went from ${before}% to ${after}%` : '');
-      figs.push(`<div class="fig key"><b>−${pct(best.loss)}</b><small>points on turn ${best.turn}, the costliest choice, by ${esc(who(best.side))}</small></div>`);
+      $('finding').textContent = V.finding_bad(who(best.side), V.verdict[best.verdict], best.turn, pct(best.loss)) +
+        (after !== null && before !== null ? V.finding_swing(before, after) : '');
+      figs.push(`<div class="fig key"><b>−${pct(best.loss)}</b><small>${esc(V.fig_worst(best.turn, who(best.side)))}</small></div>`);
     } else if (rows.length) {
-      $('finding').textContent = `A clean game: no choice cost more than ${best ? pct(best.loss) : 0} points of win chance`;
+      $('finding').textContent = V.finding_clean(best ? pct(best.loss) : 0);
     }
     for (const s of [0, 1]) {
       const mine = rows.filter(r => r.side === s);
       if (!mine.length) continue;
       const avg = mine.reduce((a, r) => a + r.loss, 0) / mine.length;
-      const n = (v, many) => { const k = mine.filter(r => r.verdict === v).length; return `${k} ${k === 1 ? v : many}`; };
-      figs.push(`<div class="fig"><b class="${s ? 'p2' : 'p1'}">${(100 * avg).toFixed(1)}</b><small>points of win chance ${esc(who(s))} gave up per turn, with ${n('blunder', 'blunders')}, ${n('mistake', 'mistakes')} and ${n('inaccuracy', 'inaccuracies')}</small></div>`);
+      const n = v => mine.filter(r => r.verdict === v).length;
+      figs.push(`<div class="fig"><b class="${s ? 'p2' : 'p1'}">${num1(avg)}</b><small>${esc(V.fig_avg(who(s), n('blunder'), n('mistake'), n('inaccuracy')))}</small></div>`);
     }
-    if (game.winner === 0 || game.winner === 1) figs.push(`<div class="fig"><b>${game.winner === 0 ? 'P1' : 'P2'}</b><small>won the game</small></div>`);
+    if (game.winner === 0 || game.winner === 1) figs.push(`<div class="fig"><b>${game.winner === 0 ? 'P1' : 'P2'}</b><small>${V.fig_won}</small></div>`);
     $('figs').innerHTML = figs.join('');
     $('teams').innerHTML = game.teams ? game.teams.map((t, s) => `<span class="${s ? 'p2' : 'p1'}">${esc(who(s))}: ${t.map(esc).join(', ')}</span>`).join('') : '';
   }
 
   function table() {
     $('rows').innerHTML = game.rows.map(r => {
-      const vd = r.verdict ? `<span class="v-${r.verdict}">${r.verdict}</span> ` : '';
+      const vd = r.verdict ? `<span class="v-${r.verdict}">${V.verdict[r.verdict]}</span> ` : '';
       const w = Math.min(100, 100 * r.loss / 0.4);
-      return `<tr><td class="n">${r.turn}</td><td class="${r.side ? 'p2' : 'p1'}">P${r.side + 1}</td><td class="n">${pct(r.p1_win)}%</td>` +
-        `<td>${esc(r.played)}</td><td><div class="bar"><i class="${r.verdict || ''}" style="width:${Math.max(2, w)}px"></i><span>${vd}${(100 * r.loss).toFixed(1)}</span></div></td>` +
-        `<td>${r.same ? '<span class="same">same</span>' : esc(r.best)}</td></tr>`;
+      const why = globalThis.VGCExplain.reasons(r);
+      return `<tr${why.length ? ' class="has-why"' : ''}><td class="n">${r.turn}</td><td class="${r.side ? 'p2' : 'p1'}">P${r.side + 1}</td><td class="n">${pct(r.p1_win)}%</td>` +
+        `<td>${esc(say(r.played))}</td><td><div class="bar"><i class="${r.verdict || ''}" style="width:${Math.max(2, w)}px"></i><span>${vd}${num1(r.loss)}</span></div></td>` +
+        `<td>${r.same ? `<span class="same">${V.same}</span>` : esc(say(r.best))}</td></tr>` +
+        (why.length ? `<tr class="why"><td colspan="6">${why.map(w => `<p>${esc(w)}</p>`).join('')}</td></tr>` : '');
     }).join('');
   }
 
@@ -104,7 +113,8 @@
     draw();
     summary();
     table();
-    $('which').textContent = game.sample ? `Sample: a rated Regulation M-D Bo3 game from Showdown's public replays${game.replay ? ` (${game.replay})` : ''}, players' names left out.` : '';
+    $('which').textContent = game.sample ? V.sample_note(game.replay) : game.shared ? V.shared_note + (game.replay ? ` (replay.pokemonshowdown.com/${game.replay})` : '') : '';
+    $('keep').hidden = game.sample || !game.done || !game.rows.length;
   }
 
   new ResizeObserver(draw).observe($('chart'));
@@ -120,47 +130,142 @@
     return text;
   }
 
-  const WHY = {
-    'no sheets': 'This log has no team sheets. The review needs a game that shows both teams (Showdown\'s Bo3 formats).',
-    'no turns': 'No turns found in this log.',
-  };
+  const WHY = {'no sheets': V.no_sheets, 'no turns': V.no_turns};
+  const REPLAY = /^(?:https?:\/\/)?replay\.pokemonshowdown\.com\/([a-z0-9-]+?)(?:\.json|\.log)?\/?(?:\?.*)?$/i;
+  const fetched = new Map(); // replay id -> its log
 
-  function review(text) {
-    const log = logFrom(text);
-    if (!/\|turn\|/.test(log)) {
-      $('status').textContent = 'That doesn\'t look like a Showdown battle log (no turns found).';
+  /** The log behind what's in the box: a replay link is fetched, anything else is read as it is. */
+  async function sourceOf(text) {
+    const m = REPLAY.exec(text.trim());
+    if (!m) return {log: logFrom(text), replay: ''};
+    const id = m[1].toLowerCase();
+    if (!fetched.has(id)) {
+      const res = await fetch(`https://replay.pokemonshowdown.com/${id}.json`);
+      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), {status: res.status});
+      fetched.set(id, String((await res.json()).log || ''));
+    }
+    // a private replay's password is in its id: it stays out of anything that gets shared
+    return {log: fetched.get(id), replay: /pw$/.test(id) ? '' : id};
+  }
+
+  // the choice of player shows the names as soon as the box holds a game
+  async function names() {
+    const text = $('log').value;
+    let log = '';
+    try { log = (await sourceOf(text)).log; } catch { /* said when the review is asked for */ }
+    if (text !== $('log').value) return;
+    const found = {};
+    for (const l of log.split('\n')) {
+      const m = /^\|player\|(p[12])\|([^|]+)/.exec(l);
+      if (m) found[m[1]] = m[2];
+    }
+    const sel = $('side'), was = sel.value;
+    sel.options[1].textContent = V.side_only(found.p1 ? `P1 ${found.p1}` : V.player_n(1));
+    sel.options[2].textContent = V.side_only(found.p2 ? `P2 ${found.p2}` : V.player_n(2));
+    sel.value = was;
+  }
+
+  let asked = 0;
+  async function review(text) {
+    const mine = ++asked;
+    if (worker) worker.terminate();
+    $('go').disabled = true;
+    $('bar').style.width = '0';
+    let source;
+    try {
+      if (REPLAY.test(text.trim())) $('status').textContent = V.fetching;
+      source = await sourceOf(text);
+    } catch (e) {
+      if (mine !== asked) return;
+      $('status').textContent = e.status === 404 ? V.fetch_404 : V.fetch_failed(e.message);
+      $('go').disabled = false;
       return;
     }
-    if (worker) worker.terminate();
+    if (mine !== asked) return;
+    const {log, replay} = source;
+    if (!/\|turn\|/.test(log)) {
+      $('status').textContent = V.not_a_log;
+      $('go').disabled = false;
+      return;
+    }
     worker = new Worker('worker.js');
-    $('go').disabled = true;
-    $('status').textContent = 'Starting the engine…';
-    $('bar').style.width = '0';
+    $('status').textContent = V.starting;
     let total = 0, done = 0;
     worker.onmessage = e => {
       const m = e.data;
       if (m.type === 'start') {
         total = m.turns;
-        game = {teams: m.teams, names: m.names, winner: m.winner, rows: [], sample: false, replay: ''};
+        game = {teams: m.teams, names: m.names, winner: m.winner, rows: [], sample: false, replay};
+        history.replaceState(null, '', location.pathname + location.search);
         render();
-        $('finding').textContent = 'Reviewing your game';
+        $('finding').textContent = V.reviewing;
       } else if (m.type === 'rows') {
         done++;
         game.rows.push(...m.rows);
         $('bar').style.width = `${(100 * done / Math.max(1, total)).toFixed(0)}%`;
-        $('status').textContent = `Turn ${m.turn}: ${done} of ${total} reviewed`;
+        $('status').textContent = V.progress(m.turn, done, total);
         render();
       } else if (m.type === 'done') {
-        $('status').textContent = `Done: ${total} turns reviewed.`;
+        $('status').textContent = V.done(total);
         $('go').disabled = false;
+        game.done = true;
         render();
       } else if (m.type === 'error') {
         const k = String(m.error);
-        $('status').textContent = WHY[k] || (/^(species|item|ability|move) /.test(k) ? `The engine doesn't know the ${k} (only Regulation M-D's Pokémon, items and moves).` : `Couldn't review this game: ${k}`);
+        $('status').textContent = WHY[k] || (/^(species|item|ability|move) /.test(k) ? V.unknown_thing(k) : V.failed(k));
         $('go').disabled = false;
       }
     };
-    worker.postMessage({log, ms: +$('ms').value});
+    worker.postMessage({log, ms: +$('ms').value, side: +$('side').value});
+  }
+
+  function show(report) {
+    asked++;
+    if (worker) worker.terminate();
+    $('go').disabled = false;
+    $('bar').style.width = '0';
+    $('status').textContent = '';
+    game = {...report, sample: false, shared: true, done: true};
+    render();
+  }
+
+  async function fromLink() {
+    const m = /^#r=([A-Za-z0-9_-]+)$/.exec(location.hash);
+    if (!m) return false;
+    try { show(await globalThis.VGCReport.unpack(m[1])); } catch { $('status').textContent = V.bad_report; return false; }
+    return true;
+  }
+
+  $('share').addEventListener('click', async () => {
+    let url;
+    try {
+      url = `${location.origin}${location.pathname}#r=${await globalThis.VGCReport.pack(game)}`;
+    } catch { $('status').textContent = V.link_too_long; return; }
+    if (url.length > 60000) { $('status').textContent = V.link_too_long; return; }
+    history.replaceState(null, '', url);
+    try { await navigator.clipboard.writeText(url); $('status').textContent = V.copied; } catch { $('status').textContent = V.copy_failed; }
+  });
+  $('save').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(globalThis.VGCReport.clean(game))], {type: 'application/json'}));
+    a.download = `vietvgc-review${game.replay ? `-${game.replay}` : ''}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // a saved report opens as one; anything else goes into the box as a log
+  async function take(file) {
+    const text = await file.text();
+    if (/^\s*\{/.test(text)) {
+      let data;
+      try { data = JSON.parse(text); } catch { data = null; }
+      if (data && data.rows) {
+        try { show(globalThis.VGCReport.clean(data)); } catch { $('status').textContent = V.bad_report; }
+        return;
+      }
+    }
+    $('log').value = logFrom(text);
+    names();
   }
 
   $('f').addEventListener('submit', e => {
@@ -169,27 +274,34 @@
   });
   $('file').addEventListener('change', async e => {
     const f = e.target.files[0];
-    if (f) { $('log').value = logFrom(await f.text()); }
+    if (f) await take(f);
+    e.target.value = '';
   });
   const ta = $('log');
+  ta.addEventListener('input', names);
   ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drop'); });
   ta.addEventListener('dragleave', () => ta.classList.remove('drop'));
   ta.addEventListener('drop', async e => {
     e.preventDefault();
     ta.classList.remove('drop');
     const f = e.dataTransfer.files[0];
-    if (f) ta.value = logFrom(await f.text());
+    if (f) await take(f);
   });
+  addEventListener('hashchange', fromLink);
 
   addEventListener('claude:export', e => e.detail.setRows('#tbl', game.rows.map(r => ({
     Turn: r.turn, Player: `P${r.side + 1}`, 'P1 win': `${pct(r.p1_win)}%`, Played: r.played,
     Cost: (100 * r.loss).toFixed(1), Verdict: r.verdict, "Engine's choice": r.same ? 'same' : r.best,
   }))));
 
-  fetch('sample.json').then(r => r.json()).then(s => {
-    if (!game.sample) return;
-    game = {...s, sample: true};
-    render();
-  }).catch(() => { $('finding').textContent = 'Paste a game above to review it'; draw(); });
+  names();
+  fromLink().then(shown => {
+    if (shown) return;
+    fetch('sample.json').then(r => r.json()).then(s => {
+      if (!game.sample) return;
+      game = {...s, sample: true};
+      render();
+    }).catch(() => { $('finding').textContent = V.paste_to_start; draw(); });
+  });
   draw();
 }

@@ -1,7 +1,7 @@
 'use strict';
 // The engine's worker (docs/ENGINE.md, "Browser (WebAssembly)").
 // Review: a pasted Showdown log -> per-turn positions (tools/logs/ingest.js, bundled with the battle tracker) -> the
-// engine (vgc.wasm) reviews each turn. Messages in: {log, ms}. Out: {type: 'start', turns, teams, names, winner} |
+// engine (vgc.wasm) reviews each turn. Messages in: {log, ms, side?} (side 0|1 reviews one player only; 2 or absent: both). Out: {type: 'start', turns, teams, names, winner} |
 // {type: 'rows', turn, rows} | {type: 'done'} | {type: 'error', error}.
 // Best: {op: 'best', id, log, request, ms, sheets: 'open'|'closed', teams: [p1Export, p2Export], top} -> {op: 'best',
 // id, choice, policy, values, value, p1_win, sims} (team preview too: the request says which), or {op: 'best', id,
@@ -96,7 +96,7 @@ self.onmessage = async e => {
     return;
   }
   try {
-    const {log, ms} = e.data;
+    const {log, ms, side = 2} = e.data;
     const out = [];
     const why = ingest({id: 'game', t: 0, log}, out, {unfinished: true});
     if (why) {
@@ -115,7 +115,7 @@ self.onmessage = async e => {
     let seed = 1;
     for (const line of out) {
       const rec = JSON.parse(line);
-      const rows = JSON.parse(call(E.vgc_review, line, ms, 2, seed++));
+      const rows = JSON.parse(call(E.vgc_review, line, ms, side, seed++));
       self.postMessage({type: 'rows', turn: rec.turn, rows: Array.isArray(rows) ? rows : []});
     }
     self.postMessage({type: 'done'});

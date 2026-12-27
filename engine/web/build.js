@@ -57,7 +57,7 @@ esbuild.build({
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
   if (!wasm) throw new Error(`no vgc.wasm in ${rel} or its deps/`);
   fs.copyFileSync(wasm, path.join(DIST, 'vgc.wasm'));
-  for (const f of ['index.html', 'app.js']) fs.copyFileSync(path.join(__dirname, f), path.join(DIST, f));
+  for (const f of ['index.html', 'app.js', 'vi.js', 'explain.js', 'report.js']) fs.copyFileSync(path.join(__dirname, f), path.join(DIST, f));
   fs.unlinkSync(SLIM);
   console.log('built', fs.readdirSync(DIST).map(f => `${f} ${fs.statSync(path.join(DIST, f)).size}`).join(', '));
 });

@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VietVGC game review</title>
-<meta name="claude:search" content="A game review tool for Pokémon VGC doubles (Champions, Regulation M-D): paste a Pokémon Showdown battle log and an engine replays every turn, charts each player's chance to win, and marks blunders, mistakes and inaccuracies beside the move it would have made. Like a chess engine's game analysis, for Showdown replays with open team sheets. Part of VietVGC: a page with a paste box, a win-chance line chart and a turn-by-turn table.">
+<title>VietVGC: review trận</title>
+<meta name="description" content="Dán link replay Pokémon Showdown (Champions VGC Regulation M-D): engine chấm từng lượt, vẽ cơ hội thắng và giải thích lỗi bằng tiếng Việt.">
 <style>
 /* A copy of app/web/brand.css, because this page is also shared as a single file. Change that one first. */
 @font-face { font-family: "Besley"; src: url("../app/web/fonts/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "Source Sans 3"; src: url("../app/web/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+/* Besley has no Vietnamese letters, so this page's headings use Source Sans 3, which has a Vietnamese subset. */
+@font-face { font-family: "Source Sans 3"; src: url("../app/web/fonts/source-sans-3-vietnamese.woff2") format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB; }
 :root {
   color-scheme: light;
-  --display: "Besley", Georgia, serif;
+  --display: "Source Sans 3", "Segoe UI", sans-serif;
   --body: "Source Sans 3", "Segoe UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --bg: #f2f5f0; --panel: #fdfefc; --panel-2: #e7ede6; --line: #c6d2c8;
@@ -98,12 +100,16 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .v-blunder{color:var(--bad);font-weight:700}.v-mistake{color:var(--warn);font-weight:700}.v-inaccuracy{color:var(--muted);font-weight:700}
 i.blunder{background:var(--bad)}i.mistake{background:var(--warn)}i.inaccuracy{background:var(--muted)}
 .same{color:var(--muted)}
+ul.note{max-width:70ch;padding-left:20px}
+.keep{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.keep[hidden]{display:none}
+tr.has-why td{border-bottom:0}
+tr.why td{padding-top:0}tr.why p{margin:0 0 4px;font-size:16px;max-width:90ch}
 .teams{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;font-weight:600;margin:0 0 12px}
 .note{font-size:16px;color:var(--muted)}
 footer{border-top:1px solid var(--line)}
 a{color:var(--accent);text-underline-offset:3px}
 @media(max-width:800px){.finding{grid-template-columns:minmax(0,1fr)}.ask .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.stack tr.why{padding-top:0}.stack tr.why td{padding-inline-start:0}.stack tr.why td::before{content:none}.stack tr.has-why{border-bottom:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -112,29 +118,34 @@ a{color:var(--accent);text-underline-offset:3px}
   <div class="in">
     <a class="home" href="../"><img src="../app/web/img/dracovish.png" alt="">VietVGC</a>
     <nav aria-label="VietVGC">
-      <a href="../app/">App</a>
-      <a href="../review/" aria-current="page">Game review</a>
+      <a href="../app/" data-t="nav_app">App</a>
+      <a href="../review/" aria-current="page" data-t="nav_review">Review trận</a>
     </nav>
   </div>
 </header>
 <section class="band ask"><div class="wrap">
   <div>
-    <h1>Find the turn that lost you the game</h1>
-    <p>Paste a Showdown battle log. The engine replays it, checks every choice both players made and shows what it would have done.</p>
-    <p class="note">It needs a game that shows both teams, which means Showdown’s Bo3 formats with open team sheets, in Champions VGC Regulation M-D. Everything runs in your browser and nothing is uploaded.</p>
+    <h1 data-t="title"></h1>
+    <p data-t="intro"></p>
+    <p class="note" data-t="needs"></p>
   </div>
   <form id="f">
-    <textarea id="log" aria-label="Showdown battle log" placeholder="Open the replay, add .log to its address, copy everything and paste it here. You can also drop a saved replay file on this box."></textarea>
+    <textarea id="log" aria-label="Link replay hoặc battle log" data-t-label="input_label"></textarea>
     <div class="prog"><i id="bar"></i></div>
     <div id="status" role="status"></div>
     <div class="ctl">
-      <button class="go" id="go" type="submit">Review this game</button>
-      <label class="file">Open a file<input type="file" id="file" accept=".html,.htm,.log,.txt,.json"></label>
-      <select id="ms" aria-label="Thinking time per player per turn">
-        <option value="300">Quick (0.3 s a turn)</option>
-        <option value="1000" selected>Standard (1 s)</option>
-        <option value="3000">Deep (3 s)</option>
+      <button class="go" id="go" type="submit" data-t="go"></button>
+      <select id="side" aria-label="Người chơi" data-t-label="side_label">
+        <option value="2" data-t="side_both"></option>
+        <option value="0">Player 1</option>
+        <option value="1">Player 2</option>
       </select>
+      <select id="ms" aria-label="Thời gian nghĩ" data-t-label="time_label">
+        <option value="300" data-t="time_quick"></option>
+        <option value="1000" selected data-t="time_standard"></option>
+        <option value="3000" data-t="time_deep"></option>
+      </select>
+      <label class="file"><span data-t="open"></span><input type="file" id="file" accept=".html,.htm,.log,.txt,.json"></label>
     </div>
   </form>
 </div></section>
@@ -142,29 +153,38 @@ a{color:var(--accent);text-underline-offset:3px}
 <section class="band"><div class="wrap">
   <div class="finding">
     <div>
-      <h2 id="finding">Loading the sample game</h2>
+      <h2 id="finding" data-t="loading_sample"></h2>
       <p class="note" id="which"></p>
+      <div class="keep" id="keep" hidden>
+        <button type="button" id="share" data-t="share"></button>
+        <button type="button" id="save" data-t="save"></button>
+      </div>
     </div>
     <div class="figs" id="figs"></div>
   </div>
-  <p id="lede">Player 1’s chance to win, turn by turn</p>
+  <p id="lede" data-t="lede"></p>
   <div class="teams" id="teams"></div>
-  <svg id="chart" role="img" aria-label="Player 1's chance to win by turn"></svg>
+  <svg id="chart" role="img" aria-label="Cơ hội thắng theo lượt" data-t-label="chart_label"></svg>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Turn by turn</h2>
+  <h2 data-t="table_title"></h2>
   <div class="scroll"><table class="stack" id="tbl">
-    <thead><tr><th>Turn</th><th>Player</th><th>P1 win</th><th>Played</th><th>Cost</th><th>Engine's choice</th></tr></thead>
+    <thead><tr><th data-t="col_turn"></th><th data-t="col_player"></th><th data-t="col_p1"></th><th data-t="col_played"></th><th data-t="col_cost"></th><th data-t="col_best"></th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <h2>How to read it</h2>
-  <p class="note">Win chance is player 1's, with both sides playing well from that turn on. Cost is how many points of win chance a choice gave up against the engine's best one, judged against the opponent's likely play (a model of ladder players' habits). Blunder: 15 points or more; mistake: 7; inaccuracy: 3; smaller differences are within the engine's noise. The review knows the four Pokémon each player brought, which neither player knew at the time, and takes HP from the log's percentages, so damage rolls can be off by a point.</p>
+  <h2 data-t="how_title"></h2>
+  <p class="note" data-t="how"></p>
+  <h2 data-t="limits_title"></h2>
+  <ul class="note" id="limits"></ul>
 </div></footer>
 
+<script src="vi.js"></script>
+<script src="explain.js"></script>
+<script src="report.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
