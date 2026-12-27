@@ -1,0 +1,56 @@
+# Stockvish (bản phát triển riêng)
+
+Engine Pokémon VGC (đánh đôi) cho **Reg M-D**: cố vấn khi đánh, review replay, chấm điểm thế trận theo luật, và bot chơi trên Pokémon Showdown sau khi đăng ký.
+
+Bản này phát triển từ [Stockvish](https://github.com/hanktwichell/stockvish) của hanktwichell, tách hẳn khỏi repo gốc từ commit
+[`8903975509b7ff8988863a84f34c7acebbc6a3d5`](https://github.com/hanktwichell/stockvish/tree/8903975509b7ff8988863a84f34c7acebbc6a3d5) (26/12/2026).
+README gốc nằm ở [`UPSTREAM.md`](UPSTREAM.md); tài liệu của từng phần (`engine/docs/`, `app/docs/`, `teambuilder/docs/`...) giữ nguyên như bản gốc.
+
+## Có gì trong repo
+
+| Thư mục | Vai trò |
+|---|---|
+| `engine/` | Simulator, search, value network, review (Rust); client Showdown và bộ nhớ đối thủ (`engine/harness/`) |
+| `dragonite/` | Dragonite 2, engine mặc định |
+| `salamence/` | Engine dùng mạng attention, cần CPU có AMX để chạy nhanh |
+| `tyranitar/` | Engine thứ ba, và bộ tối ưu spread |
+| `ditto/` | Engine cho Random Doubles |
+| `app/` | Ứng dụng web: Team Finder, Battle Assistant, review, Meta, Fair Play |
+| `desktop/` | Bản desktop (Electron) của app |
+| `teambuilder/` | Damage calc, kiểm tra team, giải đấu giả lập, dự báo meta |
+| `review/` | Trang review chạy bằng WebAssembly |
+| `versus/` | Cho các engine và phiên bản đấu nhau; `results/` chỉ còn cấu hình và tóm tắt các trận cũ |
+| `ladder/` | Cấu hình các phiên bản bot (`versions.json`), script ghi kết quả, tổng hợp ván cũ (`games.json`) |
+| `scripts/ladder/` | Script chạy bot trên Showdown |
+
+## Những gì đã bỏ so với bản gốc
+
+- `fairplay/`: dịch vụ Fair Play cho ban tổ chức giải. Tab Fair Play trong app vẫn chạy, vì nó không dùng thư mục này.
+- `ladder/logs/`, `ladder/games/`, `ladder/replays/` (khoảng 490 MB): log và replay từng ván của các bot gốc. Tải lại khi cần huấn luyện bằng `scripts/fetch-upstream-ladder.sh`.
+- Dữ liệu từng ván trong `versus/results/` và các trang xem trận cũ.
+- Các bước tự đẩy kết quả lên repo gốc: `scripts/refresh-site.sh`, `scripts/sync-main.sh`, và nhánh `claude/...` trong `scripts/ladder/sync-main.sh`.
+- Workflow `fairplay-image.yml`.
+
+## Bot trên Showdown
+
+Showdown yêu cầu **đăng ký bot trước khi chạy**: gõ `/ht` trong chat, chọn "Something else > I want to register my bot"
+([thông báo](https://www.smogon.com/forums/posts/11159319/)). Chạy bot chưa đăng ký có thể bị ban.
+Không dùng engine hay Battle Assistant khi tự thi đấu giải.
+
+- `engine/harness/ladder.js` chỉ vào server thật khi có cả `--live` và `SHOWDOWN_LIVE=1`.
+- Script trong `scripts/ladder/` mặc định chỉ ghi kết quả trên máy. Đặt `VISH_PUBLISH=1` để commit và đẩy lên `main` của repo này.
+- Đường dẫn trong các script vẫn là của máy tác giả gốc (`S=...`, `/home/user/vgc-engine`) và cần sửa trước khi chạy.
+
+## Bắt đầu
+
+Làm trong WSL2 (Ubuntu) nếu dùng Windows. Cần Node 22.18 trở lên, Rust stable (`rustup target add wasm32-unknown-unknown`), Python 3.
+
+```bash
+cd engine && cargo build --release && cargo test
+cd ../app && npm install && npm start      # http://localhost:3000
+```
+
+## Giấy phép
+
+GNU AGPL-3.0, như bản gốc ([`LICENSE`](LICENSE)). Các phần của bên thứ ba giữ giấy phép riêng ([`THIRD-PARTY.md`](THIRD-PARTY.md)).
+Ai dùng bản đã sửa qua mạng (web, bot) đều phải lấy được mã nguồn của đúng phiên bản đó.

@@ -1,0 +1,252 @@
+# Versus: matches between our engines
+
+Internal matches, for every pairing of our teams. Watch them at https://hanktwichell.github.io/stockvish/versus/.
+
+- [Dragonite v1.9, Tyranitar v1.10 and Salamence v1.2](#dragonite-v19-tyranitar-v110-and-salamence-v12), all three pairs, with open sheets (`tyranitar11`, `salamence15`,
+  `salamence16`) and closed ones (`tyranitar12`, `salamence17`, `salamence18`), each in `results/` and with a page of the same name
+- [Salamence v1.2 against Dragonite v1.8 and Tyranitar v1.9](#salamence-v12-against-dragonite-v18-and-tyranitar-v19), with open sheets (`salamence11`, `salamence12`) and closed ones
+  (`salamence13`, `salamence14`), each in `results/` and with a page of the same name
+- [Dragonite v1.8, Tyranitar v1.9 and Salamence v1.1](#dragonite-v18-tyranitar-v19-and-salamence-v11), all three pairs, with open sheets (`salamence7`, `tyranitar9`,
+  `salamence8`) and closed ones (`salamence9`, `tyranitar10`, `salamence10`), each in `results/` and with a page of the same name
+- [Dragonite v1.8, Tyranitar v1.8 and Salamence v1.0 with closed team sheets](#dragonite-v18-tyranitar-v18-and-salamence-v10-with-closed-team-sheets), as on the normal ladder: Dragonite v1.8 against Salamence v1.0
+  (`results/salamence5/`, `salamence5/`), Dragonite v1.8 against Tyranitar v1.8 (`results/tyranitar8/`, `tyranitar8/`), Salamence v1.0 against Tyranitar v1.8
+  (`results/salamence6/`, `salamence6/`)
+- [Dragonite v1.8, Tyranitar v1.8 and Salamence v1.0 in sets of three](#dragonite-v18-tyranitar-v18-and-salamence-v10-in-sets-of-three), open team sheets: Dragonite v1.8 against Salamence v1.0 (`results/salamence3/`, `salamence3/`),
+  Dragonite v1.8 against Tyranitar v1.8 (`results/tyranitar7/`, `tyranitar7/`), Salamence v1.0 against Tyranitar v1.8 (`results/salamence4/`, `salamence4/`)
+- [Salamence v1.0 against Tyranitar v1.7](#salamence-v10-against-tyranitar-v17), under ladder conditions (`results/salamence2/`, `salamence2/`)
+- [Dragonite v1.7 against Salamence v1.0](#dragonite-v17-against-salamence-v10), under ladder conditions (`results/salamence1/`, `salamence1/`)
+- [Dragonite v1.7 against Tyranitar v1.5](#dragonite-v17-against-tyranitar-v15), the same games as v1.7 against v1.4 (`results/tyranitar6/`, `tyranitar6/`)
+- [Dragonite v1.7 against Tyranitar v1.4](#dragonite-v17-against-tyranitar-v14), under ladder conditions (`results/tyranitar4/`, `tyranitar4/`)
+- [Dragonite v1.6 against Tyranitar v1.4](#dragonite-v16-against-tyranitar-v14), the same games as v1.7 against v1.4 (`results/tyranitar5/`, `tyranitar5/`)
+- [Dragonite v1.6 against Tyranitar v1.3](#dragonite-v16-against-tyranitar-v13), under ladder conditions (`results/tyranitar3/`, `tyranitar3/`)
+- [Dragonite v1.5 against Tyranitar v1.1](#dragonite-v15-against-tyranitar-v11), open teams (`results/tyranitar2/`, `tyranitar2/`)
+- [Dragonite v1.5 against v1.4](#dragonite-v15-against-v14), under ladder conditions (`ladder/`, `results/v15/`, `v15/`)
+- [Dragonite v1.4 against Tyranitar v1.0](#dragonite-v14-against-tyranitar-v10), open teams in one simulator (`src/`, `results/`, `site/`)
+
+The pages link only to the matches between the newest versions, as the owner asked on December 24, 2026. The pages of older matches are still at the addresses above.
+
+Version numbers, from December 23, 2026:
+
+- A new design gets the next whole number (v2.0), an improvement of the same design the next 0.1.
+- A version gets its number once it has passed its tests. Until then it is a candidate.
+- A number never changes afterwards.
+
+Commit messages from before that day use other numbers for some versions; the list is at the top of `engine/docs/ENGINE.md`.
+
+`viz/` (the page) and `report.py` serve both; `match.json` next to the games says who played.
+
+`setup.sh` prepares a machine, `live.sh` keeps the page up to date; `RUNNING.md` has the steps for playing a match on a machine of its own.
+
+## Elo
+
+`python3 elo.py ../ladder/games.json elo/elo.json` works out one Elo for every engine version, from the ladder games and the matches
+between versions together, for the page in `elo/`. The matches are listed at the top of the script. From Dragonite v1.8 on, only matches with closed sheets go in: the ladder
+games are played that way, and open sheets change who wins (Salamence does 6 to 10 points better with them).
+
+## Dragonite v1.9, Tyranitar v1.10 and Salamence v1.2
+
+Running since December 26, 2026: the newest version of each engine, Dragonite `1d1c9eba`, Tyranitar `c1970a17` and Salamence `97528904`, played exactly like the
+rounds below. Open sheets: 675 sets of three, 2,025 games a match. Closed sheets: 10 games of every pairing, 2,250 games a match.
+
+Dragonite v1.9 mends what the engine is told of the battle and remembers what a game showed of an opponent's stat points; its own test against v1.8 was level (50.9% ± 2.3).
+What it learns from the other bots' games on the ladder is left out here: every memory starts empty. Tyranitar v1.10 judges positions with a network taught by the results of quick
+games; it beat v1.9 849-751 in its own test. Its program plays through v1.9's harness, as in that test: the harness of its commit has Dragonite v1.9's changes, which aren't its own.
+
+## Salamence v1.2 against Dragonite v1.8 and Tyranitar v1.9
+
+Played December 25 and 26, 2026: Salamence v1.2 (`97528904`) against the newest versions of the other two, played exactly like the round below:
+2,025 games in sets of three with open sheets and 2,250 games with closed sheets against each. Dragonite v1.8 against Tyranitar v1.9 is in that round.
+
+Salamence v1.2 is the first Salamence that remembers its opponents: what they led, brought and showed, and how its own plans did. It also guesses hidden sets better
+and learns more from its search at team preview. In its own test it won 719 of 1,200 games against Dragonite v1.7 and Tyranitar v1.6, v1.1 660 of the same games. Its settings for
+open sheets are untuned: the memory settings the other two use there.
+
+- **Salamence v1.2 beat Tyranitar v1.9 1,188-837 (58.7% ± 2.1) with open sheets**, 416-259 in sets (61.6% ± 3.5). Salamence did 5.3 points better (± 2.5) than v1.1 against the same Tyranitar. See `results/salamence12/RESULTS.md`.
+- **Salamence v1.2 beat Dragonite v1.8 1,196-829 (59.1% ± 2.0) with open sheets**, 419-256 in sets (62.1% ± 3.6). Salamence did 3.3 points better (± 2.7) than v1.1 against the same Dragonite. See `results/salamence11/RESULTS.md`.
+- **Salamence v1.2 beat Tyranitar v1.9 1,289-961 (57.3% ± 2.0) with closed sheets**. Salamence did 9.6 points better (± 3.2) than v1.1 against the same Tyranitar. See `results/salamence14/RESULTS.md`.
+- **Salamence v1.2 beat Dragonite v1.8 1,354-896 (60.2% ± 2.3) with closed sheets**. Salamence did 12.3 points better (± 3.2) than v1.1 against the same Dragonite. See `results/salamence13/RESULTS.md`.
+
+## Dragonite v1.8, Tyranitar v1.9 and Salamence v1.1
+
+Played December 25, 2026: the newest version of each engine, Dragonite `47d7aeb9`, Tyranitar `a47ea9f0` and Salamence `58886938`, played exactly like
+the two rounds below. Open sheets: 675 sets of three, 2,025 games a match. Closed sheets: 10 games of every pairing, 2,250 games a match.
+
+Tyranitar v1.9 judges positions with a new network, taught largely by Salamence's. Salamence v1.1 corrects the length of sleep and four damage
+estimates; its own tests show no gain in strength over v1.0.
+
+- **Tyranitar v1.9 beat Dragonite v1.8 1,089-936 (53.8% ± 2.2) with open sheets**, 374-301 in sets (55.4% ± 3.4). Dragonite did 6.9 points worse (± 3.1) than against v1.8. See `results/tyranitar9/RESULTS.md`.
+- **Salamence v1.1 beat Tyranitar v1.9 1,081-944 (53.4% ± 2.4) with open sheets**, 367-308 in sets (54.4% ± 4.0). The older pair, v1.0 and v1.8, gave Salamence 59.4%. See `results/salamence8/RESULTS.md`.
+- **Salamence v1.1 beat Dragonite v1.8 1,130-895 (55.8% ± 2.5) with open sheets**, 393-282 in sets (58.2% ± 3.8), about the same as v1.0's 57.2%. See `results/salamence7/RESULTS.md`.
+- **Tyranitar v1.9 beat Dragonite v1.8 1,189-1,061 (52.8% ± 2.3) with closed sheets**. Dragonite did 5.6 points worse (± 2.8) than against v1.8. See `results/tyranitar10/RESULTS.md`.
+- **Tyranitar v1.9 beat Salamence v1.1 1,176-1,074 (52.3% ± 2.9) with closed sheets**, just within the error. They were level in rounds 1 to 5; Tyranitar's memory made the difference after that. See `results/salamence10/RESULTS.md`.
+- **Dragonite v1.8 beat Salamence v1.1 1,172-1,078 (52.1% ± 2.8) with closed sheets**, inside the error and about the same as against v1.0 (53.1%). See `results/salamence9/RESULTS.md`.
+
+## Dragonite v1.8, Tyranitar v1.8 and Salamence v1.0 with closed team sheets
+
+Played December 24 and 25, 2026: every ordered pairing of the 15 teams, 10 games each (2,250 games a match), played like the earlier matches under
+ladder conditions, with the settings each version has on the normal ladder.
+
+With closed sheets Dragonite v1.8 is meant to play like v1.7, and Tyranitar v1.8 is v1.7 with a new Team S, which isn't among our 15 teams. So the two matches
+against Salamence repeat pairs of players already matched below, and their games can be counted together. Dragonite v1.8 against Tyranitar v1.8 was new:
+the closest before it was v1.7 against v1.5.
+
+- **Dragonite v1.8 beat Salamence v1.0 1,195-1,055 (53.1% ± 2.8)**; with v1.7's run 2,330-2,170, 51.8% ± 2.0. See `results/salamence5/RESULTS.md`.
+- **Dragonite v1.8 beat Tyranitar v1.8 1,186-1,064 (52.7% ± 2.1)**; see `results/tyranitar8/RESULTS.md`.
+- **Salamence v1.0 and Tyranitar v1.8 are level, 1,141-1,109 (50.7% ± 2.4)**; with v1.7's run 2,360-2,140 for Salamence, 52.4% ± 1.7. See `results/salamence6/RESULTS.md`.
+
+## Dragonite v1.8, Tyranitar v1.8 and Salamence v1.0 in sets of three
+
+Played December 24 and 25, 2026. Dragonite v1.8 (`47d7aeb9`) and Tyranitar v1.8 (`dd989051`) improve best-of-three play with open team sheets, and with
+hidden teams are meant to play like the versions already matched below. So these matches use the best-of-three ladder's rules: each side sees the other's
+items, moves and natures, and remembers the earlier games of the set (Salamence remembers nothing).
+
+- Every ordered pairing of the 15 teams, 3 sets each: 675 sets, 2,025 games. All three games of a set are played, whatever the score.
+- Both players have a new name each set, so nothing is remembered from one set to the next.
+- `ladder/match.js` with `SETS=3`; the settings are in each match's `run.sh`.
+- **Salamence v1.0 beat Tyranitar v1.8 1,203-822 (59.4% ± 2.3), 422-253 in sets (62.5% ± 3.6)**; see `results/salamence4/RESULTS.md`.
+- **Salamence v1.0 beat Dragonite v1.8 1,158-867 (57.2% ± 2.3), 405-270 in sets (60.0% ± 3.4)**; see `results/salamence3/RESULTS.md`.
+- **Dragonite v1.8 beat Tyranitar v1.8 1,076-949 (53.1% ± 2.1), 373-302 in sets (55.3% ± 3.8)**; see `results/tyranitar7/RESULTS.md`.
+
+## Salamence v1.0 against Tyranitar v1.7
+
+**Salamence won 1,219-1,031 (54.2% ± 2.4)**; see `results/salamence2/RESULTS.md`.
+
+Salamence `c25e1e54` against Tyranitar `9347bdc0`, with the same teams, order and sides as the matches below, Salamence in Dragonite's seat.
+Tyranitar has its ladder setting for unknown players (`TYR_TRUST`) and remembers earlier games; Salamence keeps nothing. With hidden teams v1.7
+plays like v1.5.
+
+## Dragonite v1.7 against Salamence v1.0
+
+**Dragonite won 1,135-1,115 (50.4% ± 2.7)**: level; see `results/salamence1/RESULTS.md`.
+
+Dragonite `6a9105eb` against Salamence `c25e1e54`, with the same teams, order and sides as the matches against Tyranitar below. Salamence's
+engine is built for the processor it plays on and needs one with AMX to be at full strength (`salamence/docs/HANDOFF.md`).
+
+- Dragonite remembers earlier games, Salamence keeps nothing. Salamence's models of other engines stay off.
+- The two do well with quite different teams, so the result depends on the teams more than in the other matches.
+
+## Dragonite v1.7 against Tyranitar v1.5
+
+**Dragonite won 1,172-1,078 (52.1% ± 2.3)**, which can still be chance; see `results/tyranitar6/RESULTS.md`.
+
+The games of v1.7 against v1.4 below, with Tyranitar `fcac2454`: same teams, order, sides and opponent. Tyranitar v1.5 did 1.6 points better than
+v1.4 (± 2.9), so it isn't shown to be stronger.
+
+## Dragonite v1.7 against Tyranitar v1.4
+
+**Dragonite won 1,209-1,041 (53.7% ± 2.0)**; see `results/tyranitar4/RESULTS.md`.
+
+Dragonite `6a9105eb` against Tyranitar `2f1f2624`, played like v1.6 against v1.3 below (`results/tyranitar4/run.sh`).
+
+- **Both remember**: the other side's sets, picks and leads, and how their own plans did. Each starts with nothing, so round 1 is close to a
+  match without memory and later rounds show what remembering adds.
+- Each side meets every team 70 to 80 times, far more often than on the ladder, so the total counts memory for more than it is worth there.
+
+## Dragonite v1.6 against Tyranitar v1.4
+
+**Tyranitar won 1,200-1,050 (Dragonite 46.7% ± 2.2)**; see `results/tyranitar5/RESULTS.md`.
+
+The games of v1.7 against v1.4 above, with Dragonite `14e7b1fa`: same teams, order, sides and opponent. **v1.7 won 7.1 points more (± 2.8)**.
+
+## Dragonite v1.6 against Tyranitar v1.3
+
+**Dragonite won 1,241-1,009 (55.2% ± 2.4)**; see `results/tyranitar3/RESULTS.md`.
+
+Each side's newest version on December 23, 2026: Dragonite `14e7b1fa`, Tyranitar `f5af5501`. Played as on the ladder, like v1.5 against v1.4
+below: Showdown's simulator, hidden teams, 2 s a move. `results/tyranitar3/run.sh` has the settings.
+
+- Both guess hidden sets from the same file of real teams, without our own 15. At team preview Dragonite takes 8 s, Tyranitar 7.5 s.
+- **Dragonite learns during the match**, about the opponent (`mem=`) and from its own earlier games in a pairing (`own`), so its early and
+  late rounds can differ. Its memory lasts all ten rounds, one for each half of Tyranitar's teams. Tyranitar keeps none.
+- Tyranitar has studied the choices of older Dragonites, not of v1.6. Dragonite hasn't studied Tyranitar's.
+
+## Dragonite v1.5 against Tyranitar v1.1
+
+**Tyranitar won 1,346-904 (Dragonite 40.2% ± 2.2)**; see `results/tyranitar2/RESULTS.md`.
+
+Tyranitar v1.1 (`28d4b24f`, the first with a search; `tyranitar/docs/PLAYER.md`) against v1.5 (`059d7bc3`) in the match program below, with
+every team, spread and pick visible to both, 2 s a move each. `results/tyranitar2/run.sh` has the settings.
+
+- This Tyranitar can't guess hidden sets, so this can't be played as on the ladder. v1.5's set guesses and memory have
+  nothing to do here; what is left of it is the longer preview.
+- Tyranitar learned to predict from 7,421 of Dragonite's own decisions. Dragonite hasn't studied it back.
+- At team preview Dragonite takes 8 s and Tyranitar 2.4 s.
+- The networks are also given by environment (`run.sh`): at this commit the spec's `m=` and `hm=` don't reach team preview.
+
+## Dragonite v1.5 against v1.4
+
+**v1.5 won 1,184-1,066 (52.6% ± 1.9)**; see `results/v15/RESULTS.md`.
+
+v1.5's gains are in how it handles what it can't see: a longer team preview, set guesses, and memory of opponents. So this
+match is played as on the ladder, unlike the one below.
+
+- **Referee:** Pokémon Showdown (`6b6a5c7b`), Regulation M-D, through `engine/harness/battle.js`.
+- **Players:** v1.5 at `059d7bc3` and v1.4 at `d26eae8d`, each from its own checkout with its own harness, network files
+  and ladder settings (`results/v15/run.sh`): 2 s a move for both, at team preview 8 s for v1.5 and 2.4 s for v1.4.
+- **Closed sheets:** neither sees the other's sets, spreads or picks. v1.5 guesses sets from a file of real teams; our own
+  15 are taken out of it, or it would look them up.
+- **Memory:** 10 blocks of 225 games, each every ordered pairing once in a shuffled order. Both start a block remembering
+  nothing and meet each team 15 times in it, on both sides equally often. v1.5 is player 1 in every other block.
+
+`setup.sh` builds all of this on a new machine. `ladder/match.js` plays a block and carries on after a stop, memories included. `live.sh` updates a running
+match's page every five minutes.
+
+## Dragonite v1.4 against Tyranitar v1.0
+
+Between the repository's two engines.
+
+- **Referee:** `engine/`'s simulator, the one tested game by game against Showdown.
+- **Dragonite:** the search player of `engine/` (`arena`'s player spec), with its ladder settings.
+- **Tyranitar:** the pilot inside `tyranitar/` (`pilot::choose`, team preview from `bring::scout`). Tyranitar is a spread
+  tuner; this pilot plays its test games and was never built to be a ladder player. `src/convert.rs` hands it each position.
+- **Even terms:** both see both full teams, spreads and picks included; both play the same pastes; each pairing alternates who
+  is player 1. Neither has an opponent memory. They don't think equally long: Dragonite takes about 2 s a move, Tyranitar
+  about 1 ms.
+
+Read a result with these in mind (the first three are from Dragonite's session):
+
+- Dragonite searches with the simulator that referees, so any rule that simulator gets wrong favours Dragonite.
+- `hp=0.9` makes Dragonite expect a human-like opponent, which is tuned for the ladder and costs it a little here; `ad`
+  corrects for it during a game.
+- Its team preview used the repository's default networks, not v1.4's: the spec's `m=` and `hm=` don't reach it at this commit.
+  Found after the match; what it cost Dragonite wasn't measured.
+- Ten games say little about one pairing (about ±30 points). The total over all pairings is the result.
+- Open teams and no memory of opponents aren't ladder conditions.
+
+```bash
+cd versus && cargo build --release && ./teams.sh > teams.txt
+```
+
+```bash
+./target/release/versus teams.txt games.jsonl games=10 dragonite=search:2000:hp=0.9:p=2400:te=5:ad:max:m=../engine/data/candidates/vnet_v14.json:hm=../engine/data/candidates/human_policy_v14.json
+```
+
+```bash
+python3 report.py games.jsonl > RESULTS.md
+```
+
+A stopped run carries on where it left off. `only=I,J log=1` plays one pairing (numbered from 0) and keeps every choice.
+
+### Watching the games
+
+The runner also saves each game's replay (the simulator's log and the full state after every step) next to the games file, as
+`GAMES.replays.jsonl`, and Dragonite's estimate of its result each turn (`eval`). `viz/` turns them into a page: dozens of
+games at once as evaluation bars with the record in the middle, and any game played back move by move.
+
+```bash
+python3 viz/export.py GAMES.jsonl OUTDIR --planned 2250
+```
+
+```bash
+python3 -m http.server -d OUTDIR 8000
+```
+
+The bars are Dragonite's own opinion, not a neutral one. The sprites come from Pokémon Showdown and are not kept in the repository.
+Recording changes nothing in the games: 225 games against `greedy` were identical with and without it.
+
+### The match of December 22, 2026
+
+`results/` holds it: `teams.txt` (the 15 teams on `main` that day), `run.sh` (the exact settings), `games.jsonl` (one line a game).
+Dragonite is v1.4 (`d26eae8d`), Tyranitar `3b5b5abc` with the setting its own session measured as its best (`width=12:200:0`,
+5,000 preview games). **Dragonite won 1,507-743 (67.0% ± 1.9)**; see `results/RESULTS.md`. 225 pairings, 10 games each, same spreads on both sides. Tyranitar is built to tune spreads; its pilot
+looks one turn ahead and takes about 10 ms a move against Dragonite's 2 s, so this measures the two pilots, not Tyranitar's spreads.

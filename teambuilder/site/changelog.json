@@ -1,0 +1,238 @@
+[
+ {
+  "date": "2026-12-26",
+  "text": "We corrected how we take the ladder's rating rise out of our own ratings. The old way compared opponents we met again, and it broke when a weaker engine joined and met them only on their bad days. Now all games are fitted together. Two versions of Team S move up most: with Tyranitar's spreads on Tyranitar v1.9 it is at 1981 ± 31, and with Dragonite's spreads on Dragonite v1.8 at 1956 ± 30. Both are level with Team A with Fake Out at 1972 ± 25, so we can no longer name one best team on the ladder."
+ },
+ {
+  "date": "2026-12-26",
+  "text": "We looked for the best opening for our tournament pick against tournament teams in general and found none. Quick games favored bringing Mega Salamence, Annihilape, Kingambit and Rillaboom, but in full-strength games against 44 other teams that did no better than the rest. Four fixed openings won 62 to 66% (± 3), and choosing for each opponent won 67%."
+ },
+ {
+  "date": "2026-12-26",
+  "text": "We tested our tournament pick's leads again with its new stat spreads. Against teams with Regidrago and Charizard, lead Kingambit and Rillaboom and keep Salamence and Arcanine-Hisui in the back: that won 74.4 ± 4.4% of 180 games, against 61.7 ± 6.3% for our usual lead of Salamence and Rillaboom."
+ },
+ {
+  "date": "2026-12-26",
+  "text": "The first ladder table has four more finished rounds of 250 games. Team S with Tyranitar's spreads, played by Tyranitar v1.9, is second at 1925 ± 27, and with Dragonite's spreads on Dragonite v1.8 it is at 1907 ± 26. Our tournament pick is at 1888 ± 27 on Tyranitar v1.8, and Team S as it was before is at 1839 ± 26. Team A with Fake Out still leads at 1972 ± 25."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "We checked whether another team should be our tournament pick. Mega Floette / Kingambit came closest: with Tyranitar's spreads it won 65.6% against 44 recent top-8 teams, up from 57.7%. Against 50 others, on about 700 fresh games each, our pick won 65.3% and Mega Floette / Kingambit 58.8%, so the pick stays. The new spreads don't help every team: Mega Raichu-Y / Mega Staraptor gained 10.1 ± 3.0 points, but Mega Raichu-Y / Mega Salamence lost 3.9 ± 3.0."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "Our tournament pick has new stat spreads. It is still Mega Salamence / Kingambit / Arcanine-Hisui with the same moves, now with the spreads from our Tyranitar engine. The second table marks it and has the paste. The version on the ladder is unchanged."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "We corrected our ladder ratings. The whole ladder's ratings rose on December 25: opponents we had met on earlier days stood about 45 points higher after midnight UTC and about 125 higher by noon. That made every round played that day look too good. The page now takes this rise out. Team A with Fake Out stays first at 1972, and its lead over Team A on the same engine grows from 114 to 141 ± 36 points. The four weather teams and Mega Raichu-Y + Mega Salamence + Basculegion each drop by about 50 to 65."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "The best change to our tournament team is its stat spreads, not its Pokémon. With the spreads our Tyranitar engine uses, the same six Pokémon and moves won 68.1% against 62.0% for the current spreads (904 games each, 44 recent top-8 teams) and 66.0% against 61.5% (506 games each, 50 others): a gain of 5.5 ± 1.7 points. Annihilape and Mega Raichu-Y give up attacking stats for bulk, Arcanine-Hisui gives up bulk for Speed, and Rillaboom moves some bulk to Special Defense. Undoing any one of the four costs 1 to 2 points, so the gain comes from all of them together. The spreads our Dragonite engine made for this team did worse, 64.7% and 59.9% on the same opponents. The new spreads do not fix the bad matchup against Regidrago and Charizard."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "The team improver found a better version of our tournament team, Mega Salamence / Kingambit / Arcanine-Hisui: Sneasler with White Herb and Fake Out for Annihilape, and Dragon Pulse for Draco Meteor on Salamence. Over 1,500 fresh games it won 67.5% against 60.4% for the current team, a gain of 7.1 ± 1.7 points, and it was ahead on all six sets of opponents. Real players use Sneasler on this team too: the same six is 132-54 in tournaments, though one player accounts for 93-30 of that. A second test was less kind: at full strength against 50 recent top-8 teams, 506 games each, the new version won 61.0% and the current one 61.5%. The team has not changed. Against 44 other recent top-8 teams it was 65.2% to 62.0%, so we are not taking it."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "Our tournament team had a good round on the ladder: played by Tyranitar v1.8 with Tyranitar's own spreads it went 162-90, a rating of 1890 ± 27. Salamence v1.1 played Team A with Fake Out and went 129-122, 1740 ± 26. (We first gave these as 1991 and 1847, before we took out the rise in the whole ladder's ratings.)"
+ },
+ {
+  "date": "2026-12-25",
+  "text": "Open any team in the ladder tables to see which Pokémon to look out for and which it beats, from our real ladder games. We checked that this holds: matchups that looked 11 points worse than usual in a team's earlier games were 13 points worse in its later ones. Team A with Fake Out, our best ladder team, has no big weakness. Our tournament team struggles against Regidrago and Charizard, and Mega Raichu-Y + Mega Salamence against Floette and Garchomp."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "We found the weak spot of our tournament team, Mega Salamence / Kingambit / Arcanine-Hisui: teams with both Regidrago and Charizard. On the ladder it is 27-53 against them and 254-135 against teams with neither. We played all 90 ways to bring and lead the team against nine such teams, then replayed the best in fresh games. If they have no Indeedee-F, lead Kingambit with Rillaboom or Mega Raichu-Y and keep Mega Salamence in the back: about 67%, against 50% for our usual lead of Rillaboom and Mega Salamence (all ± 5 to 7). If they have Indeedee-F, the usual lead is still best. Better leads soften this matchup but don't fix it."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "Four more tournaments are in, among them the largest Reg M-D event so far (Shaymin's Xmas Showdown, 422 players). Mega Salamence, Kingambit, Basculegion and Sneasler together won 87 of 132 matches there against teams without that core, and took 1st and 4th. The model of real matches had never seen these 1,394 matches and picked the winner in 61.3% of them, against 57.8% from the players alone. With them added, Mega Salamence / Kingambit / Arcanine-Hisui is still our best team for a tournament, at 61.3 ± 2.8% against recent top-8 teams."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "Rillaboom stays on our tournament team. Real matches suggested Basculegion in its place as the best single swap, so we tested four versions at full strength against 50 real top-8 teams, 506 games each. The current team won 66.1%, Choice Scarf Basculegion 64.3%, Mystic Water 62.4%, Assault Vest 61.1% and Choice Band 60.3%, all ± 2."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "Arcanine-Hisui keeps its bulky spread on our tournament team. In a second test, 990 games per spread, the current one and the fast Adamant one both won 64.0%, and the Jolly one 62.4%, all ± 1.4. The 3-point lead of the fast spreads in the first test did not repeat. Over both tests the three are level: 62.5%, 63.5% and 62.3%, all ± 1.3."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "Team A with Fake Out is now our best team on the ladder. Team A finished its 250 games on Dragonite v1.8 at 1858 ± 26, against 1972 ± 25 for the Fake Out version on the same engine. The lead of 114 ± 36 points is about the same when only the opponents both teams met are counted. The two rounds were played one after the other, not at the same time."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "The team improver is done with Torkoal sun, the last of the four weather teams. Its best version swaps Mega Delphox for an Assault Vest Rillaboom, gives Sneasler White Herb and Fake Out, and gives Torkoal Heat Wave for Eruption. Over 1,160 fresh games it gained only 1.8 ± 2.1 points, so the team on the ladder stays as it is. None of the four weather teams got a proven improvement."
+ },
+ {
+  "date": "2026-12-25",
+  "text": "The Arcanine-Hisui on our tournament team (Mega Salamence / Kingambit) carries a Focus Sash but puts its points into bulk. We tested faster spreads against 50 real top-8 teams: full Speed won 62.6% (Adamant) and 62.0% (Jolly), and the current one 59.5%, all ± 2 over 506 games. That could still be luck, so a second test with twice the games comes next. The team has not changed."
+ },
+ {
+  "date": "2026-12-24",
+  "text": "Team A with Fake Out finished its ladder trial on Dragonite v1.8 at 182-68, a rating of 1972 ± 25. That is the best full round any of our bots has played. Part of it may be the newer engine: Team A had 1857 ± 24 on v1.7. The same Team A now plays 250 games on v1.8, so the two can be compared fairly."
+ },
+ {
+  "date": "2026-12-24",
+  "text": "The team improver could not improve the rain, Charizard sun or dual weather teams. For rain, its best idea was a more attacking Pelipper, with Protect for Feint on Raichu, but over 1,160 fresh games that gained only 1.1 ± 2.1 points. The rain team on the ladder stays as it is. The Charizard sun team stays too: every change that reached the final test did worse than the team as it is. For dual weather, a Choice Scarf Garchomp did better against the teams we meet on the ladder but clearly worse against tournament teams, so that team stays as well. Torkoal sun is next."
+ },
+ {
+  "date": "2026-12-24",
+  "text": "Four weather teams are ready for the ladder: rain, dual weather, Charizard sun and Torkoal sun. They were picked from 34 candidates in the simulator, against the teams we meet most on the ladder. Rain won 57% there, dual weather and Charizard sun 56% each and Torkoal sun 50%, all ± 3; Team A won 62% in the same games. The Charizard team (with Mega Metagross, Regidrago, Sneasler, Whimsicott and Indeedee-F) is also proven between people: 447-348. Torkoal is the weakest kind on every measure."
+ },
+ {
+  "date": "2026-12-24",
+  "text": "A core is taking over the online tournaments: Mega Salamence, Kingambit, Basculegion and Sneasler. Hardly anyone brought the four together three weeks ago; on Dec 22 and 23 it was 2.7% of the teams, and they have won 59% of their matches. Nothing common beats it so far; Mega Metagross, Farigiraf and Life Orb Regidrago come closest. Of our own teams, Mega Salamence + Kingambit + Arcanine-Hisui does best against it by the match ratings (58%), and it is at 61.5% against the newest top-8 teams, so it is our pick for a tournament now."
+ },
+ {
+  "date": "2026-12-24",
+  "text": "The tournament ratings passed a test on new matches. Six more tournaments (872 matches between people, Dec 22 and 23) were predicted from the earlier ones alone. When the ratings gave a team a clear edge, 66.5% on average, it won 69 ± 4% of the time. All ratings now use 18,609 matches from 146 tournaments, and none moved by more than 2 points. The search for new teams ended at the same two sixes for 8 of its 12 starting teams: Mega Salamence, Basculegion, Incineroar, Kingambit and Sneasler with Mega Floette or Mega Raichu-Y. The forecast of the next tournament's teams is updated too."
+ },
+ {
+  "date": "2026-12-23",
+  "text": "A better version of Team A, our best team on the ladder. The forge tried 43 changes, and one held up on fresh games: Sneasler runs Fake Out instead of Rock Slide and holds White Herb instead of Life Orb. In the simulator that adds 5.6 ± 1.7 points against the teams we meet on the ladder, and 10.6 ± 2.3 against tournament teams kept out of the search. Fake Out does the work; with Life Orb it does just as well on the ladder teams. Real tournament matches rate both versions about level (49% and 48%), so it is still a team for the ladder, where it has not played yet."
+ },
+ {
+  "date": "2026-12-23",
+  "text": "Matchup guide for our six best tournament teams: open them in the second table for their hardest and best opponents and the Pokémon to look out for. The new Mega Raichu-Y + Mega Salamence team does best of the six in the simulator (66.5% over 586 games) and is second by real matches, behind Mega Salamence + Kingambit + Arcanine-Hisui. We also tested the simulator on 2,531 real matches between people. It knows something about who beats whom, but real matches are the better judge of which team is strong, so tournament teams are now chosen from those."
+ },
+ {
+  "date": "2026-12-23",
+  "text": "New section: which teams do best against people. It uses 17,737 real matches from 140 online Reg M-D tournaments and allows for how good each player is. Of our teams, Mega Salamence + Kingambit + Arcanine-Hisui (62%) and Mega Floette + Kingambit (58%) come out best against recent top-8 teams. Team A, our best on the bot-filled ladder, is at 48%. There are also eight new teams built from those matches, each a strong tournament team with up to two Pokémon swapped. On tournaments kept out of the search, such swaps added 2 to 4 points. Most share a core of Basculegion, Sneasler, Incineroar and Kingambit."
+ },
+ {
+  "date": "2026-12-23",
+  "text": "Final results of the best six on the ladder, about 200 games each. Team A finished 149-50, a performance rating of 1839 ± 29. Team S (Snow) played cautious (1749) or greedy (1748) and Mega Floette + Mega Garchomp-Z (1745) are level for second. Five regular opponents played 69% of these games. Team A also did best of the six against everything except the eight most common teams (73-26). A few games had been logged under the wrong team; these figures are corrected."
+ },
+ {
+  "date": "2026-12-23",
+  "text": "A correction about the ladder. Showdown matches bots mostly with other bots: 96% of our last 1,300 games were against 24 bot accounts. So the ladder ratings at the top show how a team does against other programs, not against people. To keep teams useful for tournaments too, there is now a tournament field to test against: 50 real top-8 lists that stand for 70% of the teams at the last 18 events. A change to a team is only kept if it also holds up there."
+ },
+ {
+  "date": "2026-12-23",
+  "text": "39 more Reg M-D tournaments, up to December 21: about 3,800 new teams, 89 events in all. The field is moving. From the first week to the last, Heatran fell from 45% of teams to 25%, and Froslass and Regieleki halved to about 10%. Incineroar (17% to 27%), Basculegion (21% to 30%), Indeedee, Kingambit and Metagross are up. The best record of any team with at least six entries is Mega Raichu / Mega Salamence / Heatran / Rillaboom / Basculegion / Sneasler: 93-44 by ten players. James Katsaros won VR December Challenge #2 (252 players) 10-0 with Mega Salamence / Archaludon / Primarina / Kingambit / Sneasler / Basculegion. That team and 24 others with strong records are next in line for the simulator. The tournament forecast below uses the new events, and a fault that made its predicted shares about half what they should be is fixed."
+ },
+ {
+  "date": "2026-12-23",
+  "text": "This page now starts with the real ladder. Team A (Mega Dragonite, Kingambit, Farigiraf, Basculegion, Indeedee-F, Sneasler) was missing here and is our best team there: 125-43 in the current rotation, a performance rating of 1831 ± 31, about 100 points above the next. We also compared four simulator settings with 2,432 ladder games. None ranks our teams well, but at full strength the simulator does know which matchups are good for which team. A setting that is more than twice as fast keeps most of that, as long as its model of the opponent is learned from people's games rather than assuming perfect play. The forge, our team-search tool, now uses that setting and plays each opponent as often as we really meet it. Its first search with them starts from Team A."
+ },
+ {
+  "date": "2026-12-22",
+  "text": "Reality check. The Froslass / Staraptor team went 57-43 on the ladder, a performance rating of 1669 ± 36, about level with 10th of the 16 combos in the qualifier. Then we compared 14 teams' ladder ratings with their full-strength simulator scores against our opponent lists: we found no link, though 14 teams are too few to rule out a modest one. So treat the simulator win rates on this page as a rough guide, not as a prediction of ladder results. The best teams on the ladder so far are Snow (1801), Mega Floette + Mega Garchomp-Z (1739), Team A (1739) and Mega Gardevoir Trick Room (1736), each ±35 over 100 games. We are rebuilding the test around the 50 teams we really meet, which make up 93% of recent ladder games."
+ },
+ {
+  "date": "2026-12-22",
+  "text": "New best lead: a real tournament winner. We tested 50 top-8 teams from ten Reg M-D events in the simulator. Mega Froslass / Mega Staraptor / Heatran / Rillaboom / Basculegion / Kingambit, which won MetaVGC Arena 6, wins 65% at full Engine strength against 44 lists that were not used to pick it. Mega Salamence / Heatran / Sneasler / Kingambit / Rillaboom / Basculegion wins 63% and the Chandelure team 57% (about 420 games each, ±2.3). Ladder opponents with the Froslass / Staraptor six have also beaten our bot 37-26. It gets a ladder trial after the current qualifier. Its stat spreads are estimates, because tournament lists don't show them."
+ },
+ {
+  "date": "2026-12-22",
+  "text": "The Staraptor / Sylveon teams still look like our best new lead. At full Engine strength, against ladder opponents and fresh December lists, the Chandelure version wins 60% and the Dragalge version 58%. Salamence / Kingambit wins 55%, the two-Mega Garchomp-Z team 53% and Floette Goodstuff with Kingambit 50% (about 350 games each, ±2.7). The Kingambit Floette team wins 61% against the December lists but only 41% against the ladder teams. The forge's first search for a better Staraptor / Sylveon team found nothing worth keeping: its result did better on the lists it practiced on and 9 points worse on ladder teams it had not seen. The forge now rejects results like that by itself. A second search, from the Chandelure version, found nothing either: none of its 64 changes held up on fresh games."
+ },
+ {
+  "date": "2026-12-22",
+  "text": "A new team-search tool (the forge) now builds teams on its own: it tries single changes to a starting team, drops the losers, combines the winners and re-tests them on fresh games. Its first result takes Floette Goodstuff and swaps Mega Garchomp-Z for Life Orb Kingambit. Over 1,880 fresh Engine games it wins 68.9% against all 47 lists, level with the two-Mega Garchomp-Z team (69.2%) and about 5 points above Floette Goodstuff (63.6%). It is also much better into the ladder's Mega Gardevoir + Talonflame team: 63% at full Engine strength, where the two-Mega team wins 6%. It is much worse than the two-Mega team into the Indeedee-F team in the simulator (38% against 68%), though the ladder doesn't back that 68%. It is now playing its first 100 ladder games, in the qualifier."
+ },
+ {
+  "date": "2026-12-22",
+  "text": "The strongest starting point we have found for a new team came from our ladder opponents: Mega Staraptor / Sylveon / Kingambit / Basculegion / Primarina, with Chandelure or Dragalge in the last slot. Rebuilt from what they showed in our games, they win 76.6% and 74.7% against all 47 lists (470 Engine games each, about ±4), as good as our best team in the same run (74.7%). The Dragalge version is 28-13 against our ladder accounts; the Chandelure version is only 12-24."
+ },
+ {
+  "date": "2026-12-21",
+  "text": "Correction from the ladder: earlier today we said the two-Mega Garchomp-Z team wins about 73% against the toughest Indeedee-F opponent. That was a simulator result, and in real ladder games the team is 1-5 against that exact six. The ladder also shows its worst matchup: 1-14 when the opponent leads Mega Gardevoir + Talonflame. Talonflame sets Tailwind first, then Gardevoir's Hyper Voice knocks out Dragapult and Garchomp together. If you play this team, don't lead those two into Gardevoir. Overall the team is 540-446 on the ladder against opponents rated about 1550, a little ahead of Floette Goodstuff (612-588 against 1560), but that gap is within noise."
+ },
+ {
+  "date": "2026-12-21",
+  "text": "New test set from the real ladder: the 25 opponent teams our ladder accounts meet most often, rebuilt from what they showed in 2,300 games. The Engine at full strength played all 12 of our teams against them. The field is tight, 40 to 55%. Kingambit / Salamence (55.0), Vasquez's Delphox / Floette (54.7), the two-Mega Garchomp-Z team (52.4), Sand (52.3), Quiroga (51.3) and Garchomp-Z Offense (51.0) form the top group. Floette Goodstuff scores 46.4, which agrees with the ladder, where the two-Mega team is ahead of it."
+ },
+ {
+  "date": "2026-12-21",
+  "text": "Checked the ladder's toughest repeat opponent: a Charizard-Y / Metagross / Life Orb Regidrago / Indeedee-F team that is 49-26 against our engines. With the engine at full strength, Floette Goodstuff wins about 40% against it, matching its 17-28 ladder record. The new Mega Floette + Mega Garchomp-Z (Dragapult) team wins about 73%. Testing the changes one by one shows Dragon Pulse is needed, together with Dragapult or Chople Berry. Our usual quicker rating player misses this matchup and has Floette winning 77%."
+ },
+ {
+  "date": "2026-12-21",
+  "text": "New team: Mega Floette + Mega Garchomp-Z (Dragapult), the strongest team we found with Mega Garchomp-Z and a second Mega. The Engine re-screened the real Garchomp-Z lists with their second Mega Stones kept, and our teams with a second Mega added. Our Floette Goodstuff team came out on top. Three rounds of single swaps then gave Garchomp-Z Dragon Pulse instead of Draco Meteor, gave Incineroar a Chople Berry instead of a Sitrus Berry, and replaced Basculegion with a Life Orb Dragapult. It wins 71.5% against all 47 lists over 2350 games, the best of our teams (Floette Goodstuff pools to about 65.5%), and 69.7% on the 19 fresh December lists. Floette Goodstuff stays as it is while the ladder campaign plays it."
+ },
+ {
+  "date": "2026-12-21",
+  "text": "New team: Mega Garchomp-Z Offense, the strongest team we found with Mega Garchomp-Z as its only Mega. The Engine searched 45 real Garchomp-Z lists and six of our teams rebuilt around it, then tried about 140 single changes in three rounds. It kept William Brown's Baltimore list (Rillaboom, Incineroar, Sneasler, Lucario, Basculegion) with Earth Power on Garchomp-Z and a Choice Scarf Lucario. It wins 62% against all 47 lists, 5th of our teams, and 64.5% on 19 fresh December lists the search never saw. A Floette-based build scored 65% on the 47 but 53% on the fresh lists, so it was dropped. The 19 fresh lists are now a held-out set (meta/holdout-dec)."
+ },
+ {
+  "date": "2026-12-20",
+  "text": "Two new teams, played exactly as published: Benny Vasquez's Las Vegas Regional top-8 Mega Delphox / Mega Floette balance (5th of about 984; the same six also placed 14th at LAIC) and Bruno Quiroga's Buenos Aires runner-up Mega Charizard-Y / Mega Aerodactyl team, which has sun, Tailwind and Farigiraf Trick Room (the same six also placed 9th at Stuttgart). The Engine played each against all 47 lists at full search strength. Vasquez won 58.9% and Quiroga 57.7%. In the same run our Gardevoir Trick Room won 52.3% and Froslass veil 48.7%. Both stay, because they cover archetypes the new teams do not."
+ },
+ {
+  "date": "2026-12-20",
+  "text": "New team: Samuel Pereira's LAIC 2027 top-4 Mega Raichu-Y / Mega Staraptor Tailwind team (4th of 652; the same six also placed 8th at LAIC and 3rd in Buenos Aires), played as published. The Engine screened seven strong real lists against all 47 lists to replace the Sun team, which ranks high here but last in the Engine (39%). Pereira's team won 66%, the best of the seven, and is now #3 behind Floette and Sand. This page's simulator rates it at 45%, the same blind spot it has for the other real top lists. The six play styles can now also play on Pokémon Showdown, for the ladder's per-style runs."
+ },
+ {
+  "date": "2026-12-20",
+  "text": "Every change this simulator made to a real list was rechecked in the Engine, a Showdown-accurate simulator whose ratings track real tournament results. Two changes failed: Specs Gholdengo in place of Primarina or Mega Raichu-Y, and Dragon Pulse over Draco Meteor. They looked good here but cost 4 to 23 points there. The Raichu team is back to its exact source list (Engine, 30 unseen lists: 52% → 65%). The Kingambit team has its Mega Raichu-Y and Draco Meteor back and keeps Annihilape, Brick Break and the bulkier Arcanine and Rillaboom (54.5% → 68.8%, above the source list's 65.5%). Floette, Sand, Gardevoir and Sun beat or match their sources, so they stay. The rebuilt Sand team was confirmed on the online M-D lists with a new seed (66.7% vs 46.7% for the old build). New on this page: all seven teams in the Engine against all 47 lists. There, Floette (70%) and Sand (69%) lead and Sun trails (39%)."
+ },
+ {
+  "date": "2026-12-20",
+  "text": "Sand rebuilt from Ryan Loseto's VR December Challenge #1 top-4 list (Mega Tyranitar, Mega Salamence, Excadrill, Rillaboom) with Specs Gholdengo and the Grassy Seed Sneasler: the old build scored 63% against the gauntlet but 45% against newer online lists; the rebuild is the steadiest Sand build on 22 lists no search used (59.7%). New team: Mega Froslass / Regieleki Aurora Veil, the best of ours against official top cuts (68.8%). New sections: a forecast of the next event's field, and a second opinion from the Engine, a Showdown-accurate simulator. The Engine matches real tournament results much better than this page's simulator does, and rates Floette as genuinely strong but Kingambit and Sun about 15 points lower than here."
+ },
+ {
+  "date": "2026-12-20",
+  "text": "Move and item search by simulation for all six teams (every single move and item change, preparation and seeds held fixed, winners re-tested on fresh seeds). Sun's Regidrago carries Sitrus Berry over Life Orb (Dragon Energy scales with HP): with Kingambit it rose from 55.6% to 61.7% (#5), 57.4% against the strongest half. Both Mega Salamence teams run Dragon Pulse over Draco Meteor: Raichu 61.5% → 63.9% (#2), Kingambit 61.3% → 62.5% and #1 against the strongest half. Floette, Sand and Gardevoir TR kept their moves and items. Perish Song is now in the simulator; a Mega Gengar Perish trap peaked at about 53% and did as well without Perish Song, so it does not make the list."
+ },
+ {
+  "date": "2026-12-19",
+  "text": "Member search by simulation (scripts/member-search.mjs): every legal single swap screened against the strongest half of the gauntlet, the best confirmed against all 17 lists on new seeds, and every adoption re-checked on fresh seeds. Gardevoir Trick Room gets Fake Out Sneasler and fast Incineroar over Terrakion and Talonflame (42.5% → 55.9% across the gauntlet). Kingambit gets Annihilape over Sneasler and a bulky Modest 32 HP / 32 SpA Gholdengo (strongest half 57.7% → 62.7% from the Gholdengo alone). Raichu gets the Floette team's Grassy Seed Sneasler and the same bulky Gholdengo (56.0% → 62.3% on fresh seeds). Sun swaps Mega Metagross for Black Glasses Kingambit (strongest half 49.4% → 51.8%, weakest 58.7% → 63.8%). Floette and Sand searched and kept: no swap beat them. A Follow Me AI change was tested and dropped (no effect)."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Spread search by simulation for every set on all six teams: each set tried the classic spread shapes and natures in games against the gauntlet, and the winners had to beat the old build in a whole-team test. Floette's Incineroar goes fast (Adamant 2 HP / 32 Atk / 32 Spe, wins the Fake Out war against Rillaboom): 60.4% → 64.3% against the strongest half with a bulky Sneasler, and the standard bulky Careful Incineroar was the worst build tested (55.4%). Sneasler wants HP over Speed on all three teams that seed it; Sun's Charizard-Y, Metagross and Whimsicott and Sand's Mega Staraptor go bulky; Kingambit's Arcanine-H goes Adamant 32 HP / 32 Atk. Raichu and Gardevoir keep their spreads."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Sand rebuilt for the strong lists: Life Orb Dragapult and Fake Out Sneasler replace Sinistcha and Milotic, then bulky Staraptor and Sneasler. Against the strongest half of the gauntlet it went from 44% to about 62% in testing. Sun: no member or move change helped against the strong lists, but four bulkier spreads took it from 42% to 48% (and 53% to 60% against the weak half)."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Strength of schedule. Each team is now also rated by a Bradley-Terry fit over every game (a win over a strong list counts for more), by its win rate against the strongest and weakest halves of the gauntlet, and weighted by meta usage, for every pilot style. Floette's lead holds: #1 on every measure, 59% against the strongest eight lists (66% against the weakest eight) and #1 against them under four of six pilot styles. Sand and Sun are the teams most padded by weak lists."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Mega Salamence / Kingambit / Arcanine-H now beats its source list: Specs Gholdengo replaces Mega Raichu-Y and Kingambit runs Brick Break over Iron Head. 48.5% (#16) → 57.5% (#4) in the tournament against the source's 52.8%, and 57–60% head-to-head."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Simulator: Brick Break, Psychic Fangs and Raging Bull now shatter Reflect, Light Screen and Aurora Veil before they hit, and the AI values doing so. Before this, screens could not be broken, which flattered the veil lists."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Six pilot styles instead of two. Every pairing is now played under all 36 combinations of greedy, lookahead, aggressive, cautious, minimax and erratic pilots, and each team is rated across all of them (87,696 games). Floette and Raichu beat the field under every style; Sun and the Trick Room teams gain most from careful play."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "No more template spreads. The 2/32/32 and 32/32/2 sets were re-tuned: keep every Speed relation and every OHKO/2HKO against the meta, move the rest into surviving more meta attacks. Most fast attackers stay at 32/32 (every point there is a speed tie or a KO); Excadrill, both Gholdengo, Metagross, Gengar and Whimsicott changed. In five A/B runs the tuned teams were level with the old ones (mean −0.4 points, within noise)."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Mega Raichu-Y / Mega Salamence: Gholdengo replaces Primarina. Against the Froslass / Sneasler veil list it went from 34% to 60% (greedy) and 48% to 65% (lookahead) on fresh seeds, and against the whole gauntlet from 50% to 58% / 59% to 60%."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Matchup preparation now samples candidates separately for each Mega and adds a best-response round over every legal pick. It had been judging the Raichu team only with Mega Salamence against Mega Froslass, which made that matchup look like 8% instead of about 43%."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Matchup preparation: both AI pilots now solve the bring / lead / Mega choice for each pairing as a game and vary their picks, like players with open team sheets. Floette vs Mega Heatran Trick Room went from 7% to 50%, and pairings more lopsided than 90–10 dropped from about 10–13% to 2.5%."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "Trick Room plan: the AI now leads and protects its setter, never cancels its own room, and focuses the opposing setter. Trick Room teams went from 38% to 56% against the previous pilot (greedy AI)."
+ },
+ {
+  "date": "2026-12-18",
+  "text": "First simulated tournament: 6 engine-built teams against 17 real Reg M-D tournament lists, under a greedy and a lookahead AI pilot. Two new teams added (Mega Salamence / Kingambit / Arcanine-H, Mega Gardevoir Trick Room)."
+ },
+ {
+  "date": "2026-12-17",
+  "text": "Damage calculator, Stat Point spread optimizer and the first four teams, built on archetypes with real Reg M-D tournament wins."
+ }
+]

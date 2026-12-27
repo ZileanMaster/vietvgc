@@ -1,0 +1,15 @@
+{
+  "name": "vgc-engine-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pokémon Showdown harness for vgc-engine: battles, state export, CTS inference, diff tests, ladder client",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@smogon/calc": "0.12.0",
+    "https-proxy-agent": "^7.0.6",
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stockvish, team finder and battle assistant</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="img/icon-16.png">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#123b2f">
+  <link rel="stylesheet" href="brand.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../../" title="Stockvish project home"><img src="img/dracovish.png" alt=""><span class="wordmark">Stockvish</span></a>
+    <nav class="tabs">
+      <button data-tab="finder" class="tab active">Team Finder</button>
+      <button data-tab="battle" class="tab">Battle Assistant</button>
+      <button data-tab="coach" class="tab">Coach</button>
+      <button data-tab="meta" class="tab">Meta</button>
+      <button data-tab="watch" class="tab">Watch</button>
+      <button data-tab="fair" class="tab">Fair Play</button>
+    </nav>
+    <div class="settings">
+    <label class="field-inline">Regulation
+      <select id="format"></select>
+    </label>
+    <div class="field-inline think hidden" id="think-field" title="How long the engine thinks about each question">
+      <span aria-hidden="true">Speed</span>
+      <input type="range" id="think" min="0" max="10" step="1" value="4" aria-label="Thinking time, from speed to depth">
+      <span aria-hidden="true">Depth</span>
+      <output id="think-out" for="think">4 s</output>
+    </div>
+    <label class="field-inline hidden" id="engine-field" title="Which engine finds the best move (Champions regulations). Dragonite plays to how people play, and does better against them. Salamence expects the best reply; it beats Dragonite when the two meet on open sheets. Team preview, reviews and grades are Dragonite's with either.">Engine
+      <select id="engine">
+        <option value="rust">Dragonite</option>
+        <option value="salamence">Salamence</option>
+        <option value="ts">Built-in search</option>
+      </select>
+    </label>
+    <span id="source" class="muted small source"></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- TEAM FINDER -->
+    <section id="tab-finder" class="tab-panel">
+      <div class="card">
+        <h2>Find the best teams for this regulation</h2>
+        <p class="muted">Starts from recent tournament teams and teams built from usage, in the sets that do best of those people run. Simulated games against the metagame, together with how each Pokémon's teams really did in tournaments, pick the best, change them one Pokémon at a time, and rank the results.</p>
+        <div class="row wrap">
+          <div class="grow picker"><label for="include">Build around (optional)</label>
+            <div class="tokens" data-picker="include"><input id="include" list="species-list" placeholder="e.g. Sneasler" autocomplete="off"></div>
+          </div>
+          <div class="grow picker"><label for="exclude">Leave out (optional)</label>
+            <div class="tokens" data-picker="exclude"><input id="exclude" list="species-list" placeholder="e.g. Incineroar" autocomplete="off"></div>
+          </div>
+        </div>
+        <div id="keep-row" class="keep-row"></div>
+        <div class="row wrap">
+          <button id="find-teams" class="primary">Find best teams</button>
+          <button id="test-team" title="Test the team pasted under “Your team” in the Battle Assistant against this metagame">Test my team</button>
+          <select id="compare-with" title="Also test a saved team against the same metagame, side by side"></select>
+          <button id="beat-team" title="Find teams built to beat the opponent's team in the Battle Assistant (e.g. an event winner you expect to face)">Beat their team</button>
+        </div>
+        <div class="row wrap">
+          <label class="field-inline" title="How many teams and games the finder tries: a deeper search takes longer">Search
+            <select id="quality">
+              <option value="fast">Fast</option>
+              <option value="normal" selected>Normal</option>
+              <option value="deep">Deep</option>
+            </select>
+          </label>
+          <span class="hidden" id="against-row"><label class="field-inline">Test against <select id="against"></select></label></span>
+        </div>
+        <div id="finder-progress" class="progress hidden"><div class="bar"></div><span class="label"></span></div>
+      </div>
+      <div id="finder-results"></div>
+      <div id="curated"></div>
+    </section>
+
+    <!-- COACH -->
+    <section id="tab-coach" class="tab-panel hidden">
+      <div id="coach-home">
+        <div class="card" id="coach-next"></div>
+        <div class="coach-grid">
+          <div class="card">
+            <h2>Review a game</h2>
+            <p class="muted">Play your costliest turns again, then see what was better and why. Paste your team in the Battle Assistant first, so the advice uses your moves.</p>
+            <textarea id="coach-source" rows="2" aria-label="Replay link or battle log" placeholder="Paste a Showdown replay link or battle log"></textarea>
+            <div class="row"><button id="coach-load">Load the game</button><span class="muted small">Pick your side there, then choose <b>Guided review</b>.</span></div>
+          </div>
+          <div class="card">
+            <h2>Train</h2>
+            <p class="muted">Guess the play, then see how the engine rates it.</p>
+            <div class="row wrap"><button id="coach-mine">Your puzzles</button><button id="coach-daily">Daily puzzle</button><button id="coach-random">A top-rated game</button></div>
+            <p class="muted small" id="coach-mine-note"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Prepare</h2>
+          <p class="muted">The opening book finds your lead against recent top-cut teams, hardest first. For one opponent, use team preview and choose <b>Why this lead</b>.</p>
+          <div class="row wrap"><button id="coach-book">Make my opening book</button><button id="coach-preview">Prepare for one opponent</button></div>
+          <div id="coach-book-out"></div>
+        </div>
+        <div class="card"><h2>Your progress</h2><div id="coach-progress"></div><p class="muted small">Kept in this browser only.</p></div>
+      </div>
+    </section>
+
+    <!-- META -->
+    <section id="tab-meta" class="tab-panel hidden"><div id="meta"><div class="card"><p class="muted">Loading the forecast…</p></div></div></section>
+
+    <!-- BATTLE ASSISTANT -->
+    <section id="tab-battle" class="tab-panel hidden">
+      <details id="import-card" class="card import">
+        <summary><b>Import a replay or battle log</b> <span class="muted small">to fill in the teams and board from any turn of a Showdown game</span></summary>
+        <div class="row">
+          <textarea id="replay-source" rows="2" placeholder="Paste a replay link (any game of a best-of-three brings the others) or a whole battle log (Download → open the .html, or copy the log from the battle's chat)"></textarea>
+          <button id="replay-load">Load</button>
+        </div>
+        <div class="row"><button id="replay-browse" class="small">Browse top-rated games for this regulation</button>
+          <button id="puzzle-start" class="small" title="A turn from a random top-rated game: guess the play, then see how the engine and the player rate it">Puzzle: guess the play</button>
+          <button id="puzzle-daily" class="small">Daily puzzle</button>
+          <button id="puzzle-mine" class="small hidden">Your puzzles</button>
+          <span class="muted small">or review a player's recent games:</span>
+          <input id="player-name" class="player-name" placeholder="Showdown username" autocomplete="off">
+          <select id="player-count" title="How many of their most recent games"><option value="3">3 games</option><option value="5" selected>5 games</option><option value="10">10 games</option><option value="20">20 games</option></select>
+          <button id="player-review" class="small">Review player</button></div>
+        <div id="player-progress" class="progress hidden"><div class="bar"></div><span class="label"></span></div>
+        <div id="player-box"></div>
+        <div id="replay-list"></div>
+        <div id="match-box" aria-live="polite"></div>
+        <div id="replay-view"></div>
+        <div id="review-progress" class="progress hidden"><div class="bar"></div><span class="label"></span></div>
+        <div id="review-box"></div>
+      </details>
+      <div class="card">
+        <h2>Teams</h2>
+        <div class="row">
+          <span>Team sheets:</span>
+          <label class="radio"><input type="radio" name="sheets" value="open" checked> Open (opponent's sets known)</label>
+          <label class="radio"><input type="radio" name="sheets" value="closed"> Closed (sets guessed)</label>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="col-head">
+              <h3>Your team <span class="muted small">(Showdown export)</span></h3>
+              <div class="saved-row">
+                <select id="my-saved" class="small" title="Teams saved in this browser"><option value="">Saved teams…</option></select>
+                <button class="small" data-from-picture="mine" title="Read a screenshot of the game's team screen, in any language">From a picture</button>
+                <button id="my-save" class="small" title="Save this team in this browser">Save</button>
+                <button id="my-delete" class="small" title="Delete the selected saved team" disabled>Delete</button>
+              </div>
+            </div>
+            <textarea id="my-paste" rows="14" placeholder="Paste your team in Showdown export format"></textarea>
+            <div id="my-read" class="read-note small" role="status"></div>
+            <div id="my-team" class="team-strip"></div>
+          </div>
+          <div>
+            <div class="col-head"><h3>Opponent's team</h3>
+              <button class="small" data-from-picture="opp" title="Read a screenshot of the game's team screen, in any language">From a picture</button>
+            </div>
+            <div id="opp-open">
+              <textarea id="opp-paste" rows="14" placeholder="Paste the opponent's open team sheet (moves, items, abilities). Stat spreads are filled in from usage data if missing."></textarea>
+            </div>
+            <div id="opp-closed" class="hidden">
+              <p class="muted small">Enter the six Pokémon from team preview. Their sets are guessed for you; add anything revealed during the game on the battle board.</p>
+              <div id="opp-species" class="species-grid"></div>
+            </div>
+            <div id="opp-read" class="read-note small" role="status"></div>
+            <div id="opp-team" class="team-strip"></div>
+            <div id="opp-points" class="opp-points"></div>
+            <details id="opp-notes-wrap" class="opp-notes hidden"><summary>Notes on this opponent <span id="opp-notes-status" class="muted small"></span></summary>
+              <textarea id="opp-notes" rows="4" placeholder="Leads, revealed sets, habits… Kept in this browser and shown again whenever this team comes up (game 2 of a Bo3, the same player later)"></textarea>
+              <div id="opp-history"></div>
+            </details>
+          </div>
+        </div>
+        <details id="speed-wrap" class="speed-wrap"><summary>Speed tiers <span class="muted small">for your team, theirs and the metagame's most used Pokémon</span></summary>
+          <div class="row small">
+            <button class="small" data-speed-mode="normal">Normal</button>
+            <button class="small" data-speed-mode="tw-mine">Your Tailwind</button>
+            <button class="small" data-speed-mode="tw-opp">Their Tailwind</button>
+            <button class="small" data-speed-mode="tr">Trick Room</button>
+          </div>
+          <div id="speed-tiers"></div>
+        </details>
+        <div class="row">
+          <button id="analyse-preview" class="primary">Analyse team preview (best bring &amp; lead)</button>
+        </div>
+        <div id="preview-progress" class="progress hidden"><div class="bar"></div><span class="label"></span></div>
+      </div>
+      <div id="preview-results"></div>
+
+      <div id="board-card" class="card hidden">
+        <div class="row space">
+          <h2>Battle board</h2>
+          <div class="row">
+            <label class="field-inline">Turn <input id="turn" type="number" min="1" value="1" class="tiny"></label>
+            <label class="checkbox"><input id="lead-turn" type="checkbox" checked> Lead turn (apply switch-in effects like Intimidate)</label>
+          </div>
+        </div>
+        <div id="board"></div>
+        <details id="report-wrap" class="report" open><summary>Damage &amp; speed <span id="report-status" class="muted small"></span></summary><div id="board-report"></div></details>
+        <details id="points-wrap" class="report hidden"><summary>Their stat points <span id="points-status" class="muted small"></span></summary><div id="points-body"></div></details>
+        <div class="row board-actions">
+          <button id="best-move" class="primary" title="The engine's best play for this board (shortcut: B)">Find best move</button>
+          <button id="compare-engines" class="hidden" title="Ask every engine about this board, side by side">Compare engines</button>
+          <button id="play-turn" title="Pick your play and their reply, and the simulator plays the turn: the board moves on, and Back undoes it (shortcut: P)">Play a turn ▸</button>
+          <button id="board-back" class="hidden" title="Undo the last played turn (shortcut: Z)">◂ Back</button>
+          <button id="next-turn" title="Move to the next turn by hand: counts down durations; you update HP and the rest (shortcut: N)">Next turn ▸</button>
+          <button id="share-position" title="Copy a link that opens this board and both teams">Share position</button>
+          <span id="share-status" class="muted small"></span>
+        </div>
+        <div id="play-panel" class="play-panel hidden"></div>
+        <p class="muted small">After each turn, update HP, boosts and the field, then ask again. “Next turn” counts down durations for you; “Play a turn” simulates one with the plays you pick, to explore lines. Shortcuts: <kbd>B</kbd> best move, <kbd>P</kbd> play a turn, <kbd>N</kbd> next turn, <kbd>Z</kbd> back.</p>
+        <div class="row small">
+          <span class="muted">Game over? Log it in your notes on this opponent:</span>
+          <button class="small" data-record="W">I won</button>
+          <button class="small" data-record="L">I lost</button>
+          <button class="small" data-record="">Unfinished</button>
+          <span id="record-status" class="muted"></span>
+        </div>
+        <div id="move-progress" class="progress hidden"><div class="bar"></div><span class="label"></span></div>
+      </div>
+      <div id="move-results"></div>
+    </section>
+
+    <!-- WATCH A MATCH -->
+    <section id="tab-watch" class="tab-panel hidden">
+      <div class="card">
+        <h2>Watch a match with the eval bar</h2>
+        <p class="muted small">For Pokémon Champions battles on video: official broadcasts, watched battles and recordings of your own games. The picture is read on this device and never uploaded.</p>
+        <form id="watch-open" class="row wrap">
+          <label class="grow">YouTube link
+            <input id="watch-link" type="text" inputmode="url" autocomplete="off" placeholder="A video or live stream, such as https://www.youtube.com/watch?v=…"></label>
+          <button class="primary">Watch</button>
+          <label class="file-button"><input id="watch-file" type="file" accept="video/*"><span>Open a video file</span></label>
+          <button type="button" id="watch-window">Share another tab or window</button>
+        </form>
+        <p id="watch-says" class="small" role="status"></p>
+        <div id="watch-stage" class="hidden">
+          <div id="watch-video" class="watch-video"></div>
+          <div id="watch-ask" class="watch-ask hidden">
+            <button type="button" id="watch-start" class="primary">Start the eval bar</button>
+            <span class="small">Your browser will ask to share a tab: choose this one. A page can’t see inside a YouTube player otherwise.</span>
+          </div>
+          <div id="watch-bar" class="watch-bar" role="meter" aria-label="Win chance of the left side" aria-valuemin="0" aria-valuemax="100"><div class="watch-fill"></div><b class="watch-l"></b><span class="watch-m">Waiting for a battle</span><b class="watch-r"></b></div>
+          <p id="watch-heard" class="watch-heard muted small"></p>
+          <div id="watch-sides" class="watch-sides"></div>
+          <div id="watch-who" class="watch-who hidden"></div>
+          <div id="watch-result" class="watch-result" role="status" tabindex="-1"></div>
+          <div class="row wrap small">
+            <button type="button" class="small" id="watch-correct" disabled>Correct this turn</button>
+            <button type="button" class="small hidden" id="watch-over">Who won?</button>
+            <button type="button" class="small" id="watch-board" disabled>Open this turn on the board</button>
+          </div>
+          <div id="watch-fix"></div>
+          <div id="watch-graph"></div>
+          <div id="watch-recap" class="watch-recap"></div>
+          <details id="watch-points" class="watch-recap hidden"><summary></summary><div></div>
+            <label class="checkbox small"><input type="checkbox"> Use what the match shows about stat points for the eval bar</label></details>
+          <div class="row wrap small">
+            <button type="button" class="small" id="watch-reset">Start over</button>
+            <span id="watch-note" class="muted"></span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Team sheets</h2>
+        <p class="muted small">Sheets shown on a broadcast are read from the video by themselves. Otherwise paste them, or use pictures. Closed sheets? Type the names you know, one a line, or leave a box empty: the sets are then the likeliest ones.</p>
+        <div class="two-col">
+          <div><div class="col-head"><h3>Left side</h3><button class="small" data-from-picture="left">From a picture</button></div>
+            <textarea id="watch-left" rows="9" aria-label="Left side’s team" placeholder="Showdown paste, or names"></textarea><div id="watch-left-read" class="read-note small" role="status"></div></div>
+          <div><div class="col-head"><h3>Right side</h3><button class="small" data-from-picture="right">From a picture</button></div>
+            <textarea id="watch-right" rows="9" aria-label="Right side’s team" placeholder="Showdown paste, or names"></textarea><div id="watch-right-read" class="read-note small" role="status"></div></div>
+        </div>
+      </div>
+    </section>
+    <!-- FAIR PLAY -->
+    <section id="tab-fair" class="tab-panel hidden">
+      <div class="card">
+        <h2>Was it played by an engine?</h2>
+        <p>Compares each choice with what strong people and engines do in the same position. It can say that somebody’s play is unusual for a person. It can’t say that they cheated, and one match is almost never enough.</p>
+        <label for="fair-source">Replay links, one a line: all games of a match, or of several matches. A match room’s own link stands for all its games</label>
+        <textarea id="fair-source" rows="4" placeholder="https://replay.pokemonshowdown.com/gen9championsvgc2026regmdbo3-…"></textarea>
+        <div class="row wrap">
+          <label class="field-inline">Player <input id="fair-player" class="player-name" placeholder="both, if left empty" autocomplete="off"></label>
+          <label class="field-inline" title="Without links: how many of the player’s latest public best-of-three games to look up">Without links, their latest <select id="fair-count"><option value="10">10 games</option><option value="30" selected>30 games</option><option value="60">60 games</option></select></label>
+          <button id="fair-go" class="primary">Check</button>
+        </div>
+        <div id="fair-progress" class="progress hidden"><div class="bar"></div><span class="label"></span></div>
+        <p class="muted small">Champions Reg M-C and M-D with open team sheets. About a second a turn; the engine thinks on this device, and nothing is saved.</p>
+      </div>
+      <div id="fair-result"></div>
+      <div id="fair-study"><div class="card"><p class="muted">Loading…</p></div></div>
+    </section>
+  </main>
+
+  <datalist id="species-list"></datalist>
+  <script src="team-image.js"></script>
+  <script src="picture.js"></script>
+  <script src="battle-image.js"></script>
+  <script src="watch-fix.js"></script>
+  <script src="watch.js"></script>
+  <script src="meta.js"></script>
+  <script src="points.js"></script>
+  <script src="match.js"></script>
+  <script src="fair.js"></script>
+  <script src="coach.js"></script>
+  <script src="web-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

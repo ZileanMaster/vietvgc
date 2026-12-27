@@ -1,0 +1,52 @@
+[package]
+name = "tyranitar-ladder"
+version = "1.10.0"
+edition = "2021"
+description = "Tyranitar behind the first engine's command protocol, for the Showdown harness"
+license = "AGPL-3.0-only"
+
+[[bin]]
+name = "tyranitar-engine"
+path = "src/main.rs"
+
+[[bin]]
+name = "decisions"
+path = "src/decisions.rs"
+
+[[bin]]
+name = "holds"
+path = "src/holds.rs"
+
+[[bin]]
+name = "replies"
+path = "src/replies.rs"
+
+[[bin]]
+name = "brought"
+path = "src/brought.rs"
+
+[[bin]]
+name = "judged"
+path = "src/judged.rs"
+
+[[bin]]
+name = "slips"
+path = "src/slips.rs"
+
+[[bin]]
+name = "climb"
+path = "src/climb.rs"
+
+[dependencies]
+vgc = { path = "../../engine" }
+tyranitar = { path = ".." }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+debug = 1
+
+[[bin]]
+name = "asked"
+path = "src/asked.rs"
