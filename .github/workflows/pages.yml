@@ -25,6 +25,7 @@ jobs:
           npm install --no-audit --no-fund --no-package-lock
           node build.js
           node make_sample.js
+          node ../../scripts/pages/check-reasons.js dist/sample.json
       - name: Ứng dụng web
         working-directory: app
         run: |
