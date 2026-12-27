@@ -4,8 +4,7 @@ name: Pages
 on:
   workflow_dispatch:
   push:
-    # giai-doan-2 chỉ build thử, không đăng (xem job deploy).
-    branches: [main, giai-doan-2]
+    branches: [main]
 permissions:
   contents: read
 
