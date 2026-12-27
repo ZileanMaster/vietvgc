@@ -15,12 +15,14 @@ const GRACE_MS = 30_000;
 /** A process that answers one JSON line with one JSON line. */
 class LineProcess {
   constructor(command, args, options) {
-    this.proc = spawn(command, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, ...options });
+    this.proc = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, ...options });
     this.busy = null;
     this.dead = false;
     const end = why => { this.dead = true; this.busy?.reject(new Error(why)); this.busy = null; };
     this.proc.on('error', e => end(e.message));
-    this.proc.on('exit', (code, signal) => end(`the engine process ended (${signal || code})`));
+    let stderr = '';
+    this.proc.stderr.on('data', d => { stderr = (stderr + d).slice(-600); });
+    this.proc.on('close', (code, signal) => end(`the engine process ended (${signal || code}) ${stderr.trim()}`));
     this.proc.stdin.on('error', () => { /* reported by exit */ });
     createInterface({ input: this.proc.stdout }).on('line', line => {
       const b = this.busy;
@@ -93,6 +95,7 @@ export class EngineService {
     const ms = depth ? Math.round(this.settings().think[depth] * 1000) : msg.ms;
     const t0 = Date.now();
     const done = (engine, threads, out) => {
+      this.log(`diag: ${msg.op} answered by ${engine}, ${threads} threads, ${Date.now() - t0} ms, sims ${out.sims || out.playouts || 0}, error ${out.error || '-'}`);
       if (msg.op === 'best') this.last = { engine, threads, ms: Date.now() - t0, sims: out.sims || out.playouts || 0 };
       return { ...out, engine, threads, ms: Date.now() - t0 };
     };

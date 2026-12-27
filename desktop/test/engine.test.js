@@ -11,7 +11,7 @@ const fixture = f => readFileSync(path.join(FIXTURES, f), 'utf8');
 const SHOTS = process.env.STOCKVISH_SHOTS;
 
 test('the app on both engines', { timeout: 240_000 }, async t => {
-  const { app, page, errors } = await launch({ threads: 2 });
+  const { app, page, errors, userData } = await launch({ threads: 2 });
   const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
   try {
     await page.selectOption('#format', 'gen9championsvgc2026regmc');
@@ -121,5 +121,8 @@ test('the app on both engines', { timeout: 240_000 }, async t => {
       assert.ok(await cpu() - before < 600_000, 'the main process uses little CPU');
     });
     assert.deepEqual(errors.filter(e => !/sprites/.test(e)), []);
-  } finally { await app.close(); }
+  } finally {
+    console.log(readFileSync(path.join(userData, 'stockvish.log'), 'utf8').split('\n').filter(l => /diag|native engine/.test(l)).join('\n'));
+    await app.close();
+  }
 });

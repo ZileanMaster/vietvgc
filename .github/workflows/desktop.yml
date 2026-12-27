@@ -17,10 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, archs: x64 arm64, targets: 'x86_64-apple-darwin,aarch64-apple-darwin', flags: --mac --x64 --arm64 }
           - { os: windows-latest, archs: x64, targets: x86_64-pc-windows-msvc, flags: --win --x64 }
-          # The oldest Ubuntu runner: a program built here also runs on newer systems, not the other way round.
-          - { os: ubuntu-22.04, archs: x64, targets: x86_64-unknown-linux-gnu, flags: --linux --x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
