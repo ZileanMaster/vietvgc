@@ -104,6 +104,8 @@ ul.note{max-width:70ch;padding-left:20px}
 .keep{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.keep[hidden]{display:none}
 tr.has-why td{border-bottom:0}
 tr.why td{padding-top:0}tr.why p{margin:0 0 4px;font-size:16px;max-width:90ch}
+#match{margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid var(--text)}#match[hidden]{display:none}
+#tabs button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .teams{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;font-weight:600;margin:0 0 12px}
 .note{font-size:16px;color:var(--muted)}
 footer{border-top:1px solid var(--line)}
@@ -135,6 +137,10 @@ a{color:var(--accent);text-underline-offset:3px}
     <div id="status" role="status"></div>
     <div class="ctl">
       <button class="go" id="go" type="submit" data-t="go"></button>
+      <select id="scope" aria-label="Phạm vi" data-t-label="scope_label">
+        <option value="match" data-t="scope_match"></option>
+        <option value="game" data-t="scope_game"></option>
+      </select>
       <select id="side" aria-label="Người chơi" data-t-label="side_label">
         <option value="2" data-t="side_both"></option>
         <option value="0">Player 1</option>
@@ -151,6 +157,11 @@ a{color:var(--accent);text-underline-offset:3px}
 </div></section>
 
 <section class="band"><div class="wrap">
+  <div id="match" hidden>
+    <h2 id="match-title"></h2>
+    <div id="match-lines"></div>
+    <div class="keep" id="tabs"></div>
+  </div>
   <div class="finding">
     <div>
       <h2 id="finding" data-t="loading_sample"></h2>
@@ -185,6 +196,7 @@ a{color:var(--accent);text-underline-offset:3px}
 <script src="vi.js"></script>
 <script src="explain.js"></script>
 <script src="report.js"></script>
+<script src="match.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

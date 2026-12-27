@@ -48,7 +48,15 @@ esbuild.build({
   // the bundled CommonJS files test `require.main === module` at load: in a browser Worker `module` is otherwise
   // an undefined global, and the worker throws before it starts
   banner: {js: 'var module = {exports: {}};'},
-}).then(() => {
+}).then(() => esbuild.build({
+  // finding the other games of a best-of-three, shared with the app
+  entryPoints: [path.join(__dirname, 'src/match_entry.js')],
+  bundle: true, format: 'iife', globalName: 'VGCMatch', platform: 'browser', target: 'es2020',
+  outfile: path.join(DIST, 'match.js'), logLevel: 'warning',
+  plugins: [{name: 'links-only', setup(b) {
+    b.onResolve({filter: /^\.\/replay\.ts$/}, () => ({path: path.join(__dirname, 'src/replay_shim.js')}));
+  }}],
+})).then(() => {
   execFileSync('cargo', ['rustc', '--lib', '--release', '--target', 'wasm32-unknown-unknown', '--crate-type', 'cdylib',
     '--', '-C', 'debuginfo=0', '-C', 'strip=symbols'], {cwd: ROOT, stdio: 'inherit'});
   // cargo puts the cdylib in release/ on newer toolchains and in release/deps/ on older ones

@@ -8,6 +8,7 @@
  * and loses one at every `|upkeep|`. If it is still up when the count runs out, it must have been
  * extended (Heat Rock, Light Clay, Terrain Extender...), so the count gets 3 more turns.
  */
+import { MATCH_LINK, REPLAY_LINK } from './links.ts';
 import { Dex, Teams, toID, type PokemonSet } from '../ps.ts';
 
 export interface ReplayFx {
@@ -595,10 +596,7 @@ export function parseReplay(log: string, meta: { id?: string; formatId?: string 
   return r;
 }
 
-/** A replay or battle room, by link or id: [, id]. */
-export const REPLAY_LINK = /(?:^|\/)(?:battle-)?((?:[a-z0-9]+-)?gen\d[a-z0-9]*-\d+(?:-[a-z0-9]+)?)(?:\.json|\.log)?\/?(?:[?#].*)?$/i;
-/** The room of a best-of-three, by link or id: [, room, format, number]. */
-export const MATCH_LINK = /(?:^|\/)(game-bestof\d+-((?:[a-z0-9]+-)?gen\d[a-z0-9]*)-(\d+))(?:-[a-z0-9]+)?\/?(?:[?#].*)?$/i;
+export { MATCH_LINK, REPLAY_LINK };
 
 /** Accept a replay URL, a replay id, or a raw log; return the log text and replay id. */
 export async function loadReplaySource(source: string): Promise<{ log: string; id?: string; formatId?: string }> {

@@ -14,6 +14,8 @@
 
   let game = {teams: null, names: {p1: '', p2: ''}, winner: null, rows: [], sample: true, replay: ''};
   let worker = null;
+  // the games on the page: one, or a match's; `game` is the one shown
+  let report = {games: [], of: 1, missing: [], note: '', shared: false, done: false};
 
   const who = s => {
     const n = game.names[s === 0 ? 'p1' : 'p2'];
@@ -113,8 +115,47 @@
     draw();
     summary();
     table();
-    $('which').textContent = game.sample ? V.sample_note(game.replay) : game.shared ? V.shared_note + (game.replay ? ` (replay.pokemonshowdown.com/${game.replay})` : '') : '';
-    $('keep').hidden = game.sample || !game.done || !game.rows.length;
+    $('which').textContent = game.sample ? V.sample_note(game.replay) : report.shared ? V.shared_note + (game.replay ? ` (replay.pokemonshowdown.com/${game.replay})` : '') : '';
+    $('keep').hidden = game.sample || !report.done || !report.games.some(g => g.rows.length);
+    match();
+  }
+
+  const nameOf = (g, s) => g.names[s === 0 ? 'p1' : 'p2'] || V.player_n(s + 1);
+
+  // over a match: the score, what each player gave up, the costliest mistake, and a button for each game
+  function match() {
+    const games = report.games;
+    const show = games.length > 1 || report.missing.length > 0 || !!report.note;
+    $('match').hidden = !show;
+    if (!show) return;
+    const players = new Map();
+    let worst = null;
+    for (const g of games) {
+      for (const s of [0, 1]) {
+        const name = nameOf(g, s);
+        if (!players.has(name)) players.set(name, {wins: 0, rows: []});
+        const p = players.get(name);
+        if (g.winner === s) p.wins++;
+        p.rows.push(...g.rows.filter(r => r.side === s));
+      }
+      for (const r of g.rows) if (!worst || r.loss > worst.r.loss) worst = {g, r};
+    }
+    const [a, b] = [...players.keys()];
+    $('match-title').textContent = a && b ? V.match_title(a, players.get(a).wins, players.get(b).wins, b) : '';
+    const lines = [];
+    for (const [name, p] of players) {
+      if (!p.rows.length) continue;
+      const n = v => p.rows.filter(r => r.verdict === v).length;
+      lines.push(V.match_player(name, num1(p.rows.reduce((t, r) => t + r.loss, 0) / p.rows.length), n('blunder'), n('mistake'), n('inaccuracy')));
+    }
+    if (worst && worst.r.verdict) {
+      lines.push([V.match_worst(worst.g.no, worst.r.turn, nameOf(worst.g, worst.r.side), pct(worst.r.loss)), ...globalThis.VGCExplain.reasons(worst.r)].join(' '));
+    }
+    if (report.missing.length) lines.push(V.match_missing(report.missing.join(', ')));
+    if (report.note) lines.push(report.note);
+    $('match-lines').innerHTML = lines.map(l => `<p>${esc(l)}</p>`).join('');
+    $('tabs').innerHTML = games.length < 2 ? '' : games.map((g, i) =>
+      `<button type="button" data-i="${i}" aria-pressed="${g === game}">${esc(V.tab(g.no, g.winner === 0 || g.winner === 1 ? nameOf(g, g.winner) : ''))}</button>`).join('');
   }
 
   new ResizeObserver(draw).observe($('chart'));
@@ -148,11 +189,17 @@
     return {log: fetched.get(id), replay: /pw$/.test(id) ? '' : id};
   }
 
+  // the links in the box: one, or several games of a match, one per line
+  const links = text => {
+    const parts = text.trim().split(/[\s,]+/).filter(Boolean);
+    return parts.length && parts.every(x => REPLAY.test(x) || globalThis.VGCMatch.MATCH_LINK.test(x)) ? parts : null;
+  };
+
   // the choice of player shows the names as soon as the box holds a game
   async function names() {
     const text = $('log').value;
     let log = '';
-    try { log = (await sourceOf(text)).log; } catch { /* said when the review is asked for */ }
+    try { log = (await sourceOf((links(text) || [text])[0])).log; } catch { /* said when the review is asked for */ }
     if (text !== $('log').value) return;
     const found = {};
     for (const l of log.split('\n')) {
@@ -163,71 +210,144 @@
     sel.options[1].textContent = V.side_only(found.p1 ? `P1 ${found.p1}` : V.player_n(1));
     sel.options[2].textContent = V.side_only(found.p2 ? `P2 ${found.p2}` : V.player_n(2));
     sel.value = was;
+    shown = found;
   }
+  let shown = {}; // the players of the game in the box
 
   let asked = 0;
+
+  /** For findMatch: a link or an id to {log, id}. */
+  async function load(source) {
+    const link = REPLAY.test(source) ? source : `https://replay.pokemonshowdown.com/${source}`;
+    const {log} = await sourceOf(link);
+    return {log, id: REPLAY.exec(link)?.[1].toLowerCase()};
+  }
+
+  /** What to review: {of, missing, note, games: [{no, log, replay}]}. */
+  async function gather(text) {
+    const found = links(text);
+    if (!found) return {of: 1, missing: [], note: '', games: [{no: 1, log: logFrom(text), replay: ''}]};
+    let match = null, note = '';
+    if ($('scope').value === 'match' || globalThis.VGCMatch.MATCH_LINK.test(found[0])) {
+      $('status').textContent = V.finding_match;
+      try {
+        match = await globalThis.VGCMatch.findMatch(found, load);
+      } catch (e) {
+        if (e.status) throw e;
+        note = found.length > 1 ? V.match_mixed : V.match_trouble;
+      }
+    }
+    if (match?.trouble) note = V.match_trouble;
+    const wanted = match ? match.games.map(g => ({no: g.no || 1, source: g.source})) : [{no: 1, source: found[0]}];
+    const games = [];
+    for (const g of wanted) {
+      const {log, id} = await load(g.source);
+      // a private replay's password is in its id: it stays out of anything that gets shared
+      games.push({no: g.no, log, replay: !id || /pw$/.test(id) ? '' : id});
+    }
+    return {of: match?.of || 1, missing: match ? match.missing : [], note, games};
+  }
+
+  const why = k => WHY[k] || (/^(species|item|ability|move) /.test(k) ? V.unknown_thing(k) : V.failed(k));
+
+  /** One game through the worker; resolves with what it was, once done. */
+  function run({no, log, replay}, side, ms, onTurn) {
+    return new Promise((resolve, reject) => {
+      let g = null, total = 0, done = 0;
+      worker.onmessage = e => {
+        const m = e.data;
+        if (m.type === 'start') {
+          total = m.turns;
+          g = {no, teams: m.teams, names: m.names, winner: m.winner, rows: [], sample: false, replay};
+          report.games.push(g);
+          onTurn(g, 0, total);
+        } else if (m.type === 'rows') {
+          g.rows.push(...m.rows);
+          onTurn(g, ++done, total, m.turn);
+        } else if (m.type === 'done') resolve(total);
+        else if (m.type === 'error') reject(new Error(m.error));
+      };
+      worker.postMessage({log, ms, side});
+    });
+  }
+
   async function review(text) {
     const mine = ++asked;
     if (worker) worker.terminate();
     $('go').disabled = true;
     $('bar').style.width = '0';
-    let source;
-    try {
-      if (REPLAY.test(text.trim())) $('status').textContent = V.fetching;
-      source = await sourceOf(text);
-    } catch (e) {
-      if (mine !== asked) return;
-      $('status').textContent = e.status === 404 ? V.fetch_404 : V.fetch_failed(e.message);
+    const stop = message => {
+      $('status').textContent = message;
       $('go').disabled = false;
+    };
+    let plan;
+    try {
+      if (links(text)) $('status').textContent = V.fetching;
+      plan = await gather(text);
+    } catch (e) {
+      if (mine === asked) stop(e.status === 404 ? V.fetch_404 : V.fetch_failed(e.message));
       return;
     }
     if (mine !== asked) return;
-    const {log, replay} = source;
-    if (!/\|turn\|/.test(log)) {
-      $('status').textContent = V.not_a_log;
-      $('go').disabled = false;
-      return;
-    }
+    plan.games = plan.games.filter(g => /\|turn\|/.test(g.log));
+    if (!plan.games.length) { stop(V.not_a_log); return; }
+    // the player is followed by name: which side they are can differ between games
+    await names();
+    const chosen = $('side').value === '2' ? null : shown[$('side').value === '0' ? 'p1' : 'p2'];
+    const sideIn = log => {
+      if ($('side').value === '2') return 2;
+      const m = chosen && log.split('\n').map(l => /^\|player\|(p[12])\|([^|]+)/.exec(l)).find(x => x && x[2] === chosen);
+      return m ? (m[1] === 'p1' ? 0 : 1) : +$('side').value;
+    };
     worker = new Worker('worker.js');
     $('status').textContent = V.starting;
-    let total = 0, done = 0;
-    worker.onmessage = e => {
-      const m = e.data;
-      if (m.type === 'start') {
-        total = m.turns;
-        game = {teams: m.teams, names: m.names, winner: m.winner, rows: [], sample: false, replay};
-        history.replaceState(null, '', location.pathname + location.search);
-        render();
-        $('finding').textContent = V.reviewing;
-      } else if (m.type === 'rows') {
-        done++;
-        game.rows.push(...m.rows);
-        $('bar').style.width = `${(100 * done / Math.max(1, total)).toFixed(0)}%`;
-        $('status').textContent = V.progress(m.turn, done, total);
-        render();
-      } else if (m.type === 'done') {
-        $('status').textContent = V.done(total);
-        $('go').disabled = false;
-        game.done = true;
-        render();
-      } else if (m.type === 'error') {
-        const k = String(m.error);
-        $('status').textContent = WHY[k] || (/^(species|item|ability|move) /.test(k) ? V.unknown_thing(k) : V.failed(k));
-        $('go').disabled = false;
+    report = {games: [], of: plan.of, missing: plan.missing, note: plan.note, shared: false, done: false};
+    history.replaceState(null, '', location.pathname + location.search);
+    let turns = 0, followed = null;
+    for (let i = 0; i < plan.games.length; i++) {
+      try {
+        turns += await run(plan.games[i], sideIn(plan.games[i].log), +$('ms').value, (g, done, total, turn) => {
+          if (mine !== asked) return;
+          // the page follows the game being reviewed, unless another one was picked
+          if (game === followed || !report.games.includes(game)) game = g;
+          followed = g;
+          $('bar').style.width = `${(100 * (i + done / Math.max(1, total)) / plan.games.length).toFixed(0)}%`;
+          if (turn) $('status').textContent = (plan.games.length > 1 ? `${V.game_of(i + 1, plan.games.length, g.no)} · ` : '') + V.progress(turn, done, total);
+          render();
+          if (!done) $('finding').textContent = V.reviewing;
+        });
+      } catch (e) {
+        if (mine === asked) stop(why(e.message));
+        return;
       }
-    };
-    worker.postMessage({log, ms: +$('ms').value, side: +$('side').value});
+      if (mine !== asked) return;
+    }
+    report.done = true;
+    stop(report.games.length > 1 ? V.done_match(report.games.length, turns) : V.done(turns));
+    render();
   }
 
-  function show(report) {
+  function show(data) {
     asked++;
     if (worker) worker.terminate();
     $('go').disabled = false;
     $('bar').style.width = '0';
     $('status').textContent = '';
-    game = {...report, sample: false, shared: true, done: true};
+    const games = (data.games || [{no: 1, ...data}]).map(g => ({...g, sample: false}));
+    report = {games, of: data.of || 1, missing: data.missing || [], note: '', shared: true, done: true};
+    game = games[0];
     render();
   }
+
+  /** What gets shared or saved. */
+  const keep = () => (report.games.length > 1 ? {of: report.of, missing: report.missing, games: report.games} : report.games[0]);
+
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]');
+    if (!b) return;
+    game = report.games[+b.dataset.i];
+    render();
+  });
 
   async function fromLink() {
     const m = /^#r=([A-Za-z0-9_-]+)$/.exec(location.hash);
@@ -239,7 +359,7 @@
   $('share').addEventListener('click', async () => {
     let url;
     try {
-      url = `${location.origin}${location.pathname}#r=${await globalThis.VGCReport.pack(game)}`;
+      url = `${location.origin}${location.pathname}#r=${await globalThis.VGCReport.pack(keep())}`;
     } catch { $('status').textContent = V.link_too_long; return; }
     if (url.length > 60000) { $('status').textContent = V.link_too_long; return; }
     history.replaceState(null, '', url);
@@ -247,7 +367,7 @@
   });
   $('save').addEventListener('click', () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(globalThis.VGCReport.clean(game))], {type: 'application/json'}));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(globalThis.VGCReport.clean(keep()))], {type: 'application/json'}));
     a.download = `vietvgc-review${game.replay ? `-${game.replay}` : ''}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -259,7 +379,7 @@
     if (/^\s*\{/.test(text)) {
       let data;
       try { data = JSON.parse(text); } catch { data = null; }
-      if (data && data.rows) {
+      if (data && (data.rows || data.games)) {
         try { show(globalThis.VGCReport.clean(data)); } catch { $('status').textContent = V.bad_report; }
         return;
       }

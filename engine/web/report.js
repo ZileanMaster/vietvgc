@@ -15,8 +15,18 @@
   const fact = f => ({who: str(f.who, 40), played: action(f.played), best: action(f.best),
     threat: f.threat ? {by: str(f.threat.by, 40), move: str(f.threat.move, 40), pct: num(f.threat.pct, 0, 100), ko: !!f.threat.ko} : null});
 
-  /** A report in known shape and types, whatever came in; throws when it isn't one. */
+  /** A report in known shape and types, whatever came in; throws when it isn't one. It holds one game, or the games
+   * of a match: {v: 2, of, missing, games: [{no, ...game}]}. */
   function clean(d) {
+    if (d && Array.isArray(d.games)) {
+      const games = d.games.slice(0, 5).map(g => ({no: Math.round(num(g?.no, 1, 5)), ...one(g)}));
+      if (!games.length) throw new Error('not a report');
+      return {v: 2, of: Math.round(num(d.of, 1, 5)), missing: list(d.missing, 5).map(n => Math.round(num(n, 1, 5))), games};
+    }
+    return one(d);
+  }
+
+  function one(d) {
     if (!d || !Array.isArray(d.rows) || !d.rows.length) throw new Error('not a report');
     const verdict = v => (VERDICTS.includes(v) ? v : '');
     return {

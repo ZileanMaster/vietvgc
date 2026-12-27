@@ -20,7 +20,7 @@ cp LICENSE THIRD-PARTY.md "$OUT/"
 
 # Trang xem lại trận, từ bản vừa build
 mkdir -p "$OUT/review"
-for f in index.html app.js vi.js explain.js report.js worker.js vgc.wasm sample.json; do cp "engine/web/dist/$f" "$OUT/review/$f"; done
+for f in index.html app.js vi.js explain.js report.js match.js worker.js vgc.wasm sample.json; do cp "engine/web/dist/$f" "$OUT/review/$f"; done
 
 # AGPL: trang nào chạy mã cũng có link tới đúng commit, kể cả khi mở thẳng không qua trang chủ
 for page in "$OUT/app/site/index.html" "$OUT/review/index.html"; do
