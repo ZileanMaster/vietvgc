@@ -1,112 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VietVGC, a chess engine that plays Pokémon doubles</title>
-<meta name="description" content="VietVGC is an engine for Pokémon VGC doubles. It finds teams, picks the four to bring, solves the turn in front of you and grades your games afterwards.">
+<title>VietVGC, engine Pokémon VGC đánh đôi cho Reg M-D</title>
+<meta name="description" content="VietVGC tìm đội hình, gợi ý chọn 4 Pokémon, cố vấn từng lượt và xem lại trận đấu Pokémon VGC Reg M-D, ngay trên trình duyệt.">
 <link rel="icon" type="image/png" sizes="32x32" href="app/web/img/icon-32.png">
 <link rel="apple-touch-icon" href="app/web/img/icon-180.png">
 <link rel="stylesheet" href="app/web/brand.css">
 <style>
+  /* Besley và Source Sans 3 trong repo chỉ có bộ chữ Latin cơ bản, thiếu dấu tiếng Việt: trang này dùng font của máy. */
+  :root { --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.55 var(--body); }
-  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  a:focus-visible, pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(24px, 4vw); }
-  h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
-  h2 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.12; letter-spacing: -.02em; font-weight: 600; }
-  p { margin: 0; text-wrap: pretty; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--body); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding-inline: max(20px, 4vw); }
+  h1, h2 { font-family: var(--display); line-height: 1.2; text-wrap: balance; margin: 0; }
+  h2 { font-size: clamp(24px, 3vw, 32px); margin-bottom: 20px; }
+  p { margin: 0 0 12px; text-wrap: pretty; }
+  section { padding-block: clamp(36px, 6vw, 64px); }
+  section + section { border-top: 1px solid var(--line); }
 
-  /* The first screen: the claim, and a real position to back it */
-  .hero { background: var(--head); color: var(--head-text); overflow: hidden; }
-  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(32px, 5vw, 80px); padding-block: clamp(32px, 5vw, 72px) clamp(32px, 4vw, 60px); }
-  .hero h1 { font-size: clamp(38px, 4.1vw, 58px); line-height: 1.02; letter-spacing: -.03em; font-weight: 600; }
-  .hero .lede { font-size: clamp(18px, 1.5vw, 21px); color: #d9e4d9; max-width: 34em; margin: 28px 0 32px; }
-  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
-  .go a { color: var(--head-text); font-weight: 600; }
-  .go .main { background: var(--square-2); color: #15261f; text-decoration: none; padding: 13px 24px; border-radius: 4px; }
-  .go .main:hover { background: #fffbe0; }
-  .go a:focus-visible, .diagram a:focus-visible { outline-color: var(--square-2); }
+  .hero { background: var(--head); color: var(--head-text); }
+  .hero .wrap { padding-block: clamp(36px, 7vw, 80px); }
+  .hero h1 { font-size: clamp(32px, 5vw, 52px); max-width: 18em; }
+  .hero p { max-width: 36em; margin-top: 20px; }
+  .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .go a { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 20px; border-radius: 4px; border: 1px solid var(--head-muted); color: var(--head-text); font-weight: 600; text-decoration: none; }
+  .go a.main { background: var(--square-2); border-color: var(--square-2); color: #15261f; }
+  .go a:focus-visible { outline-color: var(--square-2); }
 
-  .diagram { margin: 0; }
-  .diagram { container-type: inline-size; }
-  .position { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
-  .position > * { --sq: calc((100cqw - 22px) / 6); --sq: round(down, (100cqw - 22px) / 6, 1px); height: calc(4 * var(--sq)); }
-  .eval { position: relative; background: #a93440; border-radius: 3px 0 0 3px; overflow: hidden; }
-  .eval i { position: absolute; inset: auto 0 0; height: 42%; background: #9fd0ec; }
-  .squares { position: relative; }
-  /* the board runs off the right edge of the page */
-  .squares::before { content: ""; position: absolute; inset: 0 -100vw 0 0; background: repeating-conic-gradient(var(--square) 0 25%, var(--square-2) 0 50%) 0 0 / calc(2 * var(--sq)) calc(2 * var(--sq)); }
-  .mon { position: absolute; width: var(--sq); height: var(--sq); left: calc(var(--x) * var(--sq)); top: calc(var(--y) * var(--sq)); }
-  .mon img { position: absolute; width: 150%; max-width: none; height: auto; left: -25%; bottom: 4%; }
-  .mon span { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #15261f; color: #fff; font: 600 14px/1 var(--body); padding: 4px 7px; border-radius: 3px; font-variant-numeric: tabular-nums; }
-  .diagram figcaption { color: #d9e4d9; font-size: 17px; line-height: 1.5; padding-top: 18px; max-width: 38em; }
-  .diagram figcaption b { color: #fff; font-weight: 600; }
-  .diagram figcaption a { color: inherit; white-space: nowrap; }
+  dl { margin: 0; border-top: 2px solid var(--text); }
+  dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 4px 28px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  dt { font-weight: 700; }
+  dd { margin: 0; }
+  dd b { font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 15px; margin-top: 14px; }
+  .files a { display: inline-block; font-weight: 600; margin-right: 20px; padding-block: 8px; }
 
-  /* When you would open it */
-  .when { padding-block: clamp(56px, 8vw, 112px); }
-  .when h2 { max-width: 16em; margin-bottom: 36px; }
-  .when dl { margin: 0; border-top: 2px solid var(--text); }
-  .when dl > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2.4fr); gap: 6px 40px; padding: 24px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-  .when dt { font: 600 23px/1.25 var(--display); letter-spacing: -.01em; }
-  .when dd { margin: 0; }
-  .when dd:last-child { font-weight: 600; }
-
-  /* The ladder record */
-  .ladder { background: var(--band); }
-  .ladder .wrap { padding-block: clamp(48px, 7vw, 96px); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(32px, 6vw, 96px); align-items: end; }
-  .ladder h2 { font-size: clamp(34px, 5vw, 68px); line-height: 1.05; font-variant-numeric: lining-nums; }
-  .ladder p + p { margin-top: 14px; }
-  .ladder .ditto { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 24px; }
-
-  /* What was measured */
-  .measured { padding-block: clamp(56px, 8vw, 104px); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px clamp(32px, 5vw, 80px); }
-  .measured > div > p { margin-top: 16px; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; }
-  .measured th { text-align: right; font: 600 27px/1.2 var(--display); white-space: nowrap; padding: 15px 28px 15px 0; vertical-align: baseline; width: 1%; font-variant-numeric: lining-nums; }
-  .measured td { padding: 15px 0; vertical-align: baseline; }
-  .measured tr { border-bottom: 1px solid var(--line); }
-  .measured tr:first-child { border-top: 1px solid var(--line); }
-
-  /* The desktop app */
-  .desktop { padding-block: clamp(56px, 8vw, 104px) 0; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px clamp(32px, 5vw, 80px); }
-  .desktop > div > p { margin-top: 16px; color: var(--muted); }
-  .desktop dl { margin: 0; border-top: 1px solid var(--line); }
-  .desktop dl > div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 4px 28px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-  .desktop dt { font: 600 23px/1.25 var(--display); }
-  .desktop dd { margin: 0; }
-  .desktop dd a { font-weight: 600; margin-right: 22px; display: inline-block; }
-  .desktop dd p { color: var(--muted); font-size: 16px; margin-top: 4px; }
-
-  /* The source, and running it */
-  .source { padding-block: clamp(56px, 8vw, 104px) clamp(48px, 6vw, 88px); }
-  .source .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px clamp(32px, 5vw, 80px); margin-top: 32px; }
-  .source h3 { font: 600 20px/1.3 var(--display); margin-bottom: 6px; }
-  .source .two p { max-width: 34em; }
-  pre { font: 15px/1.65 var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin: 16px 0; overflow-x: auto; }
-  pre span { color: var(--muted); }
-  code { font: .88em var(--mono); }
-
-  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 16px; }
-  footer .wrap { padding-block: 28px 48px; display: grid; gap: 8px; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  footer .wrap { padding-block: 24px 40px; }
   footer a { color: inherit; }
-  footer p { max-width: 62em; }
+  code { font: .9em var(--mono); overflow-wrap: anywhere; }
 
-  @media (max-width: 900px) {
-    .hero .wrap { grid-template-columns: minmax(0, 1fr); }
-    .when dl > div { grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
-    .ladder .wrap, .measured, .desktop, .source .two { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 480px) {
-    .measured th, .measured td { display: block; width: auto; text-align: left; padding: 14px 0 0; }
-    .measured td { padding: 2px 0 14px; }
-    .mon span { font-size: 12px; padding: 3px 5px; }
-    .go a { padding-block: 10px; }
-    .desktop dl > div { grid-template-columns: minmax(0, 1fr); }
-    .desktop dd a { padding-block: 8px; }
+  @media (max-width: 640px) {
+    dl > div { grid-template-columns: minmax(0, 1fr); }
+    .site-head nav { font-size: 15px; column-gap: 6px; }
   }
 </style>
 </head>
@@ -116,11 +57,10 @@
   <div class="in">
     <a class="home" href="./"><img src="app/web/img/dracovish.png" alt="">VietVGC</a>
     <nav aria-label="VietVGC">
-      <a href="app/">App</a>
-      <a href="review/">Game review</a>
-      <a href="teams/">Team ratings</a>
-      <a href="ladder/">Ladder</a>
-      <a href="versus/">Versus</a>
+      <a href="app/site/">Ứng dụng</a>
+      <a href="review/">Xem lại trận</a>
+      <a href="#may-tinh">Bản máy tính</a>
+      <a href="#ma-nguon">Mã nguồn</a>
     </nav>
   </div>
 </header>
@@ -128,168 +68,110 @@
 <main>
   <div class="hero">
     <div class="wrap">
-      <div>
-        <h1>A chess engine that plays Pokémon doubles</h1>
-        <p class="lede">VietVGC reads a VGC turn the way Stockfish reads a chess position, except that here both players move at once. It gives you the best play and the four to bring, and shows where your last game got away.</p>
-        <p class="go"><a class="main" href="app/">Open the app</a><a href="review/">Review a game you played</a><a href="#desktop">Get the desktop app</a></p>
+      <h1>Engine Pokémon VGC đánh đôi cho Reg M-D</h1>
+      <p>VietVGC giúp bạn tìm đội hình, chọn 4 Pokémon khi vào trận, cân nhắc nước đi của từng lượt và xem lại trận đã đánh. Engine chạy ngay trên trình duyệt của bạn.</p>
+      <div class="go">
+        <a class="main" href="app/site/">Mở ứng dụng</a>
+        <a href="review/">Xem lại một trận</a>
       </div>
-      <figure class="diagram">
-        <div class="position">
-          <div class="eval" role="img" aria-label="Player 1, at the bottom, has a 42% chance to win"><i></i></div>
-          <div class="squares">
-            <div class="mon" style="--x:1;--y:0.3"><img src="img/sneasler.webp" width="192" height="192" alt="Sneasler"><span>2% HP</span></div>
-            <div class="mon" style="--x:3.6;--y:0.3"><img src="img/salamence-mega.webp" width="192" height="192" alt="Mega Salamence"><span>100% HP</span></div>
-            <div class="mon" style="--x:1.6;--y:2.5"><img src="img/rillaboom.webp" width="192" height="192" alt="Rillaboom"><span>4% HP</span></div>
-            <div class="mon" style="--x:4.3;--y:2.5"><img src="img/volcarona.webp" width="192" height="192" alt="Volcarona"><span>100% HP</span></div>
-          </div>
-        </div>
-        <figcaption><b>Turn 3 of a rated game.</b> The top player chose Protect and Hyper Voice. VietVGC wanted Close Combat into Rillaboom, with Salamence switching out for Heatran. The difference was 17 points of win chance. <a href="review/">Go through the whole game</a></figcaption>
-      </figure>
     </div>
   </div>
 
-  <section class="when wrap" aria-labelledby="when-h">
-    <h2 id="when-h">Four moments you might want a second opinion</h2>
+  <section class="wrap" aria-labelledby="lam-duoc">
+    <h2 id="lam-duoc">Dùng để làm gì</h2>
     <dl>
       <div>
-        <dt>You need a team</dt>
-        <dd>The Team Finder builds around the Pokémon you like, for every VGC regulation since 2024, and plays simulated games to rank what it finds. The ratings page scores our own teams beside 17 lists from real events.</dd>
-        <dd><a href="teams/">See the team ratings</a></dd>
+        <dt>Tìm đội hình</dt>
+        <dd>Team Finder dựng đội quanh những Pokémon bạn thích và xếp hạng bằng các ván đấu giả lập.</dd>
       </div>
       <div>
-        <dt>You’re at team preview</dt>
-        <dd>Give it both sixes. It weighs every four and every lead against every answer, then says what to bring and what they will probably bring.</dd>
-        <dd><a href="app/">Open the app</a></dd>
+        <dt>Team preview</dt>
+        <dd>Đưa vào đội của hai bên, engine gợi ý nên mang 4 con nào và ai ra sân trước.</dd>
       </div>
       <div>
-        <dt>You’re stuck on a turn</dt>
-        <dd>Set up the board and ask. Damage and speed update as you type. Sets you can’t see are filled in from usage data and narrowed by whatever has been revealed.</dd>
-        <dd><a href="app/">Open the app</a></dd>
+        <dt>Đang phân vân một lượt</dt>
+        <dd>Dựng lại thế trận trong Battle Assistant để xem nước engine đề xuất, kèm damage và thứ tự tốc độ.</dd>
       </div>
       <div>
-        <dt>You lost and want to know why</dt>
-        <dd>Paste the Showdown log. Every turn gets a win chance, every blunder gets marked, and the move it preferred is written next to yours. The review runs in your browser and nothing is uploaded.</dd>
-        <dd><a href="review/">Review a game</a></dd>
+        <dt>Xem lại trận thua</dt>
+        <dd>Dán log Showdown, engine ước lượng cơ hội thắng từng lượt và đánh dấu nước đi sai. Cần trận có open team sheet (Bo3). Log được xử lý trên máy bạn, không tải lên đâu cả.</dd>
       </div>
     </dl>
+    <p class="note">Giao diện của ứng dụng và trang xem lại trận hiện bằng tiếng Anh. Không dùng công cụ này khi đang tự thi đấu giải.</p>
   </section>
 
-  <section class="ladder" aria-labelledby="ladder-h">
-    <div class="wrap">
-      <h2 id="ladder-h"><span id="wins">10,317</span> wins and <span id="losses">7,908</span> losses on the Showdown ladder</h2>
-      <div>
-        <p>Dragonite played most of those games, and Tyranitar and Salamence the rest, all in Reg M-D. The count includes the experiments that went badly.</p>
-        <p>Every game is saved with its replay, so you can check any of them. <a href="ladder/">Look through the games</a>, or see how the engines do in <a href="ladder/bo3/">best-of-three matches</a></p>
-      </div>
-      <p class="ditto"><b>Random doubles: <span id="ditto-wins">272</span> wins and <span id="ditto-losses">36</span> losses.</b> Showdown deals both teams there, and VietVGC Ditto, an engine of its own, plays them. <a href="ladder/random/">See Ditto’s games</a></p>
-    </div>
-  </section>
-
-  <section class="measured wrap" aria-labelledby="measured-h">
-    <div>
-      <h2 id="measured-h">What we’ve measured so far</h2>
-      <p>The first number matters most. Advice from a simulator is only as good as the simulator.</p>
-    </div>
-    <table>
-      <tr><th scope="row">99.98%</th><td>of 12,000 random test games played out exactly as they do in Pokémon Showdown’s Champions simulator</td></tr>
-      <tr><th scope="row">92.5%</th><td>of simulated games won against a rule-based bot, both sides using real tournament teams</td></tr>
-      <tr><th scope="row">~70,000</th><td>public Showdown games studied to learn what people really click</td></tr>
-      <tr><th scope="row">~9,000</th><td>games a second when the engine practises against itself</td></tr>
-    </table>
-  </section>
-
-  <section class="desktop wrap" id="desktop" aria-labelledby="desktop-h">
-    <div>
-      <h2 id="desktop-h">VietVGC on your desktop</h2>
-      <p>The same app, with the engine running at full speed on your own machine. Your teams, notes and replays are kept as files, and it works offline.</p>
-      <p><a href="https://github.com/ZileanMaster/vietvgc/releases/tag/desktop-latest">All downloads</a></p>
-    </div>
+  <section class="wrap" aria-labelledby="so-do">
+    <h2 id="so-do">Số đo của VietVGC</h2>
     <dl>
       <div>
-        <dt>Mac</dt>
-        <dd><a data-file="mac-arm64.dmg" href="https://github.com/ZileanMaster/vietvgc/releases/tag/desktop-latest">Apple silicon</a><a data-file="mac-x64.dmg" href="https://github.com/ZileanMaster/vietvgc/releases/tag/desktop-latest">Intel</a>
-          <p>If macOS blocks it, open System Settings, then Privacy &amp; Security, and choose Open Anyway.</p></dd>
+        <dt>Khớp với Showdown</dt>
+        <dd><b>200/200</b> ván thử giống hệt đến hết trận, ở cả 3 giá trị RNG.</dd>
       </div>
       <div>
-        <dt>Windows</dt>
-        <dd><a data-file="win-x64.exe" href="https://github.com/ZileanMaster/vietvgc/releases/tag/desktop-latest">Installer</a>
-          <p>If Windows warns you, choose More info, then Run anyway.</p></dd>
+        <dt>Đấu bot theo luật, team thật</dt>
+        <dd>Thắng <b>89,7%</b> (323 thắng, 37 thua trong 360 ván; khoảng tin cậy 95%: 86,2–92,5%).</dd>
       </div>
       <div>
-        <dt>Linux</dt>
-        <dd><a data-file="linux-x86_64.AppImage" href="https://github.com/ZileanMaster/vietvgc/releases/tag/desktop-latest">AppImage</a><a data-file="linux-amd64.deb" href="https://github.com/ZileanMaster/vietvgc/releases/tag/desktop-latest">deb package</a>
-          <p>For 64-bit Intel and AMD processors.</p></dd>
+        <dt>Đấu bot theo luật, team mẫu</dt>
+        <dd>Thắng <b>87,8%</b> (316 thắng, 44 thua trong 360 ván).</dd>
       </div>
       <div>
-        <dt>First run</dt>
-        <dd>This is an early version and it isn’t signed yet, so Mac and Windows may warn you the first time you open it.</dd>
+        <dt>Tốc độ simulator</dt>
+        <dd><b>11.985</b> ván mỗi giây.</dd>
+      </div>
+      <div>
+        <dt>Xem lại một trận Bo3</dt>
+        <dd><b>39,9 giây</b> cho 3 ván, 20 lượt, 1,5 giây mỗi lượt.</dd>
       </div>
     </dl>
+    <p class="note">Đo ngày 27/12/2026 bằng bản chạy trực tiếp trên máy (i3-12100, 8 luồng), không phải bản web, nên trên trình duyệt hay điện thoại sẽ khác. Đối thủ trong hai phép đo thắng thua là bot theo luật, không phải người chơi. Chi tiết: <a href="https://github.com/ZileanMaster/vietvgc/blob/__COMMIT__/docs/BASELINE.md">docs/BASELINE.md</a>.</p>
   </section>
 
-  <section class="source wrap" id="run" aria-labelledby="run-h">
-    <h2 id="run-h">Run it on your own machine</h2>
-    <div class="two">
-      <div>
-        <h3>The app</h3>
-        <p>You need git and Node.js 22.18 or newer. The install also builds the Showdown simulator, which takes two or three minutes.</p>
-<pre tabindex="0">git clone https://github.com/ZileanMaster/vietvgc
-cd vietvgc/app
-npm install
-npm start   <span># then open http://localhost:3000</span></pre>
-        <p>Chrome and Edge can also install it as a desktop app from the address bar.</p>
-      </div>
-      <div>
-        <h3>The engine by itself</h3>
-        <p>You need the Rust toolchain. The engine speaks a plain text protocol, described in <a href="https://github.com/ZileanMaster/vietvgc/blob/main/engine/docs/ENGINE.md">its documentation</a>.</p>
-<pre tabindex="0">cd vietvgc/engine
-cargo build --release
-./target/release/engine</pre>
-        <p>There are five models of VietVGC. Dragonite plays most of the games and runs in the app. <a href="https://github.com/ZileanMaster/vietvgc/tree/main/tyranitar">Tyranitar</a>, written from scratch, now plays on the ladder too, and tunes a team’s EV spreads by playing simulated games. <a href="https://github.com/ZileanMaster/vietvgc/tree/main/salamence">Salamence</a> learned by playing itself, and has its own ladder account. <a href="https://github.com/ZileanMaster/vietvgc/tree/main/ditto">Ditto</a> plays only random doubles. <a href="https://github.com/ZileanMaster/vietvgc/tree/claude/project-thread-2b542r/metagross">Metagross</a> is the newest, also written from scratch, and joined the ladder on December 25 as v0.1.</p>
-        <p>All of it is <a href="https://github.com/ZileanMaster/vietvgc">on GitHub</a>: <a href="https://github.com/ZileanMaster/vietvgc/tree/main/engine">the engine</a>, <a href="https://github.com/ZileanMaster/vietvgc/tree/main/app">the app</a> and <a href="https://github.com/ZileanMaster/vietvgc/tree/main/teambuilder">the team lab</a>.</p>
-      </div>
+  <section class="wrap" id="may-tinh" aria-labelledby="may-tinh-h">
+    <h2 id="may-tinh-h">Bản máy tính</h2>
+    <p>Cùng ứng dụng đó, engine chạy trực tiếp trên máy bạn và dùng được khi không có mạng.</p>
+    <p id="chua-co">Nếu chưa thấy link tải bên dưới, hãy xem <a href="https://github.com/ZileanMaster/vietvgc/releases">trang phát hành</a>.</p>
+    <div class="files" id="files" hidden>
+      <a data-file="win-x64.exe" hidden>Windows</a>
+      <a data-file="mac-arm64.dmg" hidden>Mac (Apple silicon)</a>
+      <a data-file="mac-x64.dmg" hidden>Mac (Intel)</a>
+      <a data-file="linux-x86_64.AppImage" hidden>Linux (AppImage)</a>
+      <a data-file="linux-amd64.deb" hidden>Linux (deb)</a>
     </div>
+    <p class="note">Bộ cài chưa ký số. Windows có thể cảnh báo: chọn More info, rồi Run anyway. Trên macOS: System Settings → Privacy &amp; Security → Open Anyway.</p>
+  </section>
+
+  <section class="wrap" id="ma-nguon" aria-labelledby="ma-nguon-h">
+    <h2 id="ma-nguon-h">Mã nguồn và nguồn gốc</h2>
+    <p>VietVGC là phần mềm tự do theo giấy phép <a href="https://github.com/ZileanMaster/vietvgc/blob/__COMMIT__/LICENSE">GNU AGPL-3.0</a>.
+      Trang web này được dựng từ commit <a href="https://github.com/ZileanMaster/vietvgc/tree/__COMMIT__"><code>__COMMIT_SHORT__</code></a>.</p>
+    <p>Dự án phát triển từ <a href="https://github.com/hanktwichell/stockvish">Stockvish</a> của hanktwichell, tách riêng từ commit
+      <a href="https://github.com/hanktwichell/stockvish/tree/8903975509b7ff8988863a84f34c7acebbc6a3d5"><code>8903975</code></a>.
+      Phần của bên thứ ba giữ giấy phép riêng, xem <a href="https://github.com/ZileanMaster/vietvgc/blob/__COMMIT__/THIRD-PARTY.md">THIRD-PARTY.md</a>.</p>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Battle mechanics follow <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a>. Usage data comes from <a href="https://www.smogon.com/stats/">Smogon</a>.</p>
-    <p>Pokémon is © Nintendo, Creatures Inc. and GAME FREAK. VietVGC is a fan project and is not affiliated with them.</p>
+    <p>Cơ chế trận đấu theo <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a>. Dữ liệu usage từ <a href="https://www.smogon.com/stats/">Smogon</a>.</p>
+    <p>Pokémon © Nintendo, Creatures Inc. và GAME FREAK. VietVGC là dự án của người hâm mộ, không liên kết với các công ty này.</p>
   </div>
 </footer>
 
 <script>
-// Keep the ladder record current: it is in the first lines of ladder/RESULTS.md, so read those and stop.
-fetch('ladder/RESULTS.md').then(async r => {
-  if (!r.ok) return;
-  const reader = r.body.getReader(), text = new TextDecoder();
-  let head = '', m = null;
-  while (!m && head.length < 8000) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    head += text.decode(value, { stream: true });
-    m = /\*\*Record: (\d+)-(\d+)\*\*/.exec(head);
-  }
-  reader.cancel();
-  if (!m) return;
-  document.getElementById('wins').textContent = (+m[1]).toLocaleString('en-US');
-  document.getElementById('losses').textContent = (+m[2]).toLocaleString('en-US');
-}).catch(() => { /* the numbers in the page stay */ });
-fetch('ladder/random.json').then(r => r.json()).then(({ games }) => {
-  for (const [id, result] of [['ditto-wins', 'win'], ['ditto-losses', 'loss']])
-    document.getElementById(id).textContent = games.filter(g => g.result === result).length.toLocaleString('en-US');
-}).catch(() => { /* the same */ });
-
-// Point each desktop link at its file. File names carry the version, so ask GitHub; without an answer they open the release page.
+// Tên file bộ cài có số phiên bản, nên hỏi GitHub. Chưa có bản phát hành thì giữ link tới trang phát hành.
 fetch('https://api.github.com/repos/ZileanMaster/vietvgc/releases/tags/desktop-latest').then(async r => {
   if (!r.ok) return;
   const { assets } = await r.json();
+  let found = false;
   for (const a of document.querySelectorAll('[data-file]')) {
     const file = assets.find(f => f.name.endsWith('-' + a.dataset.file));
-    if (file) a.href = file.browser_download_url;
+    if (file) { a.href = file.browser_download_url; a.hidden = false; found = true; }
   }
-}).catch(() => { /* the links keep opening the release page */ });
+  if (!found) return;
+  document.getElementById('files').hidden = false;
+  document.getElementById('chua-co').hidden = true;
+}).catch(() => { /* giữ link tới trang phát hành */ });
 </script>
 </body>
 </html>

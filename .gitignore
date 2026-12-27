@@ -5,3 +5,7 @@ node_modules/
 
 # bản riêng
 target/
+
+# trang GitHub Pages dựng tại chỗ
+/_site/
+engine/web/dist/
