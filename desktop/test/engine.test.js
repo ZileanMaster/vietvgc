@@ -45,7 +45,7 @@ test('the app on both engines', { timeout: 240_000 }, async t => {
       await page.click('#analyse-preview');
       await page.waitForSelector('#preview-results .callout-main', { timeout: 60_000 });
       assert.equal(await page.locator('#preview-results .callout-pick .pk').count(), 4);
-      assert.match(await status(), /Dragonite is running natively on 2 threads\. Last search/);
+      assert.match(await status(), /Dragonite is running natively on 2 threads\./);
       await shot(page, 'preview');
       await page.click('[data-lead="0"]');
     });

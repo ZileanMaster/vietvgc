@@ -91,7 +91,7 @@ test('files', { timeout: 170_000 }, async t => {
       await page.click('#share-position');
       await page.waitForFunction(() => /copied/i.test(document.querySelector('#share-status').textContent));
       const link = await app.evaluate(({ clipboard }) => clipboard.readText());
-      assert.match(link, /^https:\/\/hanktwichell\.github\.io\/stockvish\/app\/site\/#pos=[\w-]+$/);
+      assert.match(link, /^https:\/\/zileanmaster\.github\.io\/vietvgc\/app\/site\/#pos=[\w-]+$/);
     });
     await t.test('a fresh start with a position file opens it, with the saved teams', async () => {
       await app.close();
