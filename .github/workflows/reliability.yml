@@ -1,0 +1,55 @@
+# Checks the review against how games ended, on recent public Bo3 replays. The replays stay on the runner: the log
+# and summary carry only totals (no names, teams or replay ids).
+name: Độ tin cậy review
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [do-tin-cay]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # games uploaded from this time on: after the last Reg M-D data the models were fitted on (docs/ENGINE.md)
+      SINCE: '2026-12-24'
+      GAMES: '300'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown && rustup default stable
+      - name: Engine WASM
+        working-directory: engine/web
+        run: |
+          npm install --no-audit --no-fund --no-package-lock
+          node build.js
+      - name: Tải replay công khai
+        run: |
+          python3 engine/tools/logs/fetch_replays.py gen9championsvgc2026regmdbo3 "$RUNNER_TEMP/all.jsonl" --pages 12 --no-bots --delay 0.5
+          python3 - <<'PY'
+          import json, os, datetime
+          since = datetime.datetime.fromisoformat(os.environ['SINCE']).replace(tzinfo=datetime.timezone.utc).timestamp()
+          tmp = os.environ['RUNNER_TEMP']
+          games = [l for l in open(f'{tmp}/all.jsonl') if (g := json.loads(l))['t'] >= since and '\n|win|' in g['log'] and '|showteam|' in g['log']]
+          games = games[:int(os.environ['GAMES'])]
+          open(f'{tmp}/games.jsonl', 'w').writelines(games)
+          print(f'{len(games)} games since {os.environ["SINCE"]}')
+          PY
+      - name: Review từng ván
+        run: |
+          n=$(nproc)
+          pids=()
+          for i in $(seq 0 $((n - 1))); do
+            node scripts/reliability/review_games.js "$RUNNER_TEMP/games.jsonl" "$RUNNER_TEMP/out$i.jsonl" 1000 $i $n &
+            pids+=($!)
+          done
+          for p in "${pids[@]}"; do wait "$p"; done
+      - name: Báo cáo
+        run: |
+          node scripts/reliability/stats.js "$RUNNER_TEMP"/out*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
