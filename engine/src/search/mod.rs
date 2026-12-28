@@ -635,7 +635,7 @@ fn move_race() -> Option<MoveRace> {
 
 /// One game of the move race: this turn's choices, then `turns` turns as people play them, then the evaluation (or the
 /// result, once it's over). Side 0's value and the turns played.
-fn played_on(b: &Battle, ch: [Choice; 2], turns: u16, seed: u64) -> (f32, u32) {
+pub fn played_on(b: &Battle, ch: [Choice; 2], turns: u16, seed: u64) -> (f32, u32) {
     use player::Player;
     let mut rng = Xoshiro::new(seed);
     let mut t = *b;

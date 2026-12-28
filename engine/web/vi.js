@@ -40,7 +40,7 @@
     col_turn: 'Lượt', col_player: 'Người chơi', col_p1: 'P1 thắng', col_played: 'Đã chơi', col_cost: 'Mất', col_best: 'Engine chọn',
     same: 'trùng',
     how_title: 'Cách đọc',
-    how: 'Cơ hội thắng là của Player 1, khi từ lượt đó trở đi hai bên đều chơi tốt. “Mất” là số điểm phần trăm cơ hội thắng mà lựa chọn đó bỏ phí so với lựa chọn tốt nhất của engine, xét theo cách đối thủ nhiều khả năng sẽ chơi (mô hình thói quen người chơi ladder). Lỗi nặng: từ 15 điểm; lỗi: từ 7; chưa tối ưu: từ 3; nhỏ hơn thế nằm trong sai số của engine. Câu giải thích ghi sát thương theo phần trăm HP tối đa của mục tiêu (~65%), nêu số liệu của từng Pokémon tại đầu lượt; số điểm mất là của cả lựa chọn hai Pokémon.',
+    how: 'Cơ hội thắng là của Player 1, khi từ lượt đó trở đi hai bên đều chơi tốt. “Mất” là số điểm phần trăm cơ hội thắng mà lựa chọn đó bỏ phí so với lựa chọn tốt nhất của engine, xét theo cách đối thủ nhiều khả năng sẽ chơi (mô hình thói quen người chơi ladder). Lỗi nặng: từ 15 điểm; lỗi: từ 7; chưa tối ưu: từ 3; nhỏ hơn thế nằm trong sai số của engine. Khi thấy một lỗi, engine cho cách đã chơi và cách của nó đấu lại nhiều lần với cùng phản ứng của đối thủ và cùng random, rồi mới chốt số điểm mất. Câu giải thích ghi sát thương tại đầu lượt theo phần trăm HP tối đa của mục tiêu (~65%), và tỉ lệ KO trong những lần chơi thử đó.',
     limits_title: 'Giới hạn cần biết',
     limits: [
       'Cần team sheet của cả hai bên.',

@@ -60,8 +60,43 @@
     }
   }
 
+  const plain = a => (a.kind === 'switch' ? `đổi sang ${a.to}` : `dùng ${a.mega ? 'Mega + ' : ''}${a.move}${a.to ? ` vào ${a.to}` : ''}`);
+  const dealt = a => (a.hits || []).reduce((t, h) => t + h.pct + (h.ko ? 100 : 0), 0);
+
+  /** The trial games' knockouts this turn: what speaks for the engine's choice, then what it costs. */
+  function knockouts(row) {
+    const pc = x => `${Math.round(100 * x)}%`;
+    const say = f => `${f.who} ${f.side === row.side ? 'phe mình' : 'đối thủ'} bị KO ${pc(f.best)} (cách đã chơi: ${pc(f.played)})`;
+    const helps = f => (f.side === row.side ? f.played > f.best : f.best > f.played);
+    const good = row.faints.filter(helps).slice(0, 2), bad = row.faints.filter(f => !helps(f)).slice(0, 1);
+    if (good.length) return `Chơi thử lượt này theo engine: ${good.map(say).join('; ')}${bad.length ? `. Đổi lại, ${say(bad[0])}` : ''}.`;
+    if (bad.length) return `Ngay lượt này engine chịu thiệt: ${say(bad[0])}; lợi thế nó thấy nằm ở các lượt sau.`;
+    return '';
+  }
+
   /** The sentences for a review row that has a verdict; empty when the engine sent no facts. */
-  const reasons = row => (row.verdict && Array.isArray(row.facts) ? row.facts : []).map(sentence).filter(Boolean);
+  function reasons(row) {
+    if (!row.verdict || !Array.isArray(row.facts)) return [];
+    // reports from before the engine tried each Pokémon's action by itself
+    if (!Array.isArray(row.faints)) return row.facts.map(sentence).filter(Boolean);
+    const one = row.cause === 0 || row.cause === 1;
+    const about = one ? row.facts.filter(f => f.slot === row.cause) : row.facts;
+    const proof = knockouts(row);
+    let shown = 0;
+    const out = about.map(f => {
+      // numbers that don't favour the engine's choice would only mislead
+      const clear = f.played.kind === 'move' && f.best.kind === 'move' && dealt(f.best) >= dealt(f.played) + 15;
+      if (clear) shown++;
+      return clear ? sentence(f) : `${f.who} nên ${plain(f.best)} thay vì ${f.played.kind === 'pass' ? 'bỏ lượt' : plain(f.played)}.`;
+    });
+    if (!out.length) return [];
+    if (one && row.facts.length > 1) out.push(`Lỗi nằm chủ yếu ở ${about[0].who}: chỉ sửa riêng nó đã lấy lại phần lớn cơ hội thắng.`);
+    if (row.cause === 'both') out.push('Hai thay đổi này phải đi cùng nhau: sửa riêng một Pokémon không đỡ được nhiều.');
+    if (row.cause === 'either') out.push('Chỉ cần sửa một trong hai là đã lấy lại phần lớn cơ hội thắng.');
+    if (proof) out.push(proof);
+    else if (!shown) out.push('Số KO trong lượt này không khác nhiều; engine thấy lợi thế ở các lượt sau.');
+    return out;
+  }
 
   const api = {reasons, kindOf};
   globalThis.VGCExplain = api;

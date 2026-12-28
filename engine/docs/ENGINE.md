@@ -1814,3 +1814,23 @@ See the log at the end of this file.
 - Dec 26, **Salamence's mended guesses, looked at for Dragonite: nothing to gain.** The harness hands the engine the 8 likeliest whole sets of the hundreds it weighs, so rare items could be missing from every guess. On 100 fresh open-sheet
   replays read as if closed (about 220 items, 940 moves on turn 1), mean log chance given to the true one: with the team book, as on the ladder, 8 sets -0.416 for items and -0.290 for moves, 16 sets -0.398 / -0.286, all -0.439 / -0.297.
   Without the book the item was in none of the 8 in 14% of cases (5% with 200) and the log chance hardly differed (-1.06 / -0.98). So eight stay.
+- Dec 28 (VietVGC), **the review's mistakes settled by a duel** (`review::Duel`). The search looks a second turn ahead only
+  below the choices it would play itself, so a played choice it disliked was valued by one turn and its own by two; and the
+  best of many noisy values is too high. A choice that seems to lose 3 points or more now meets the search's best three
+  against the same replies with the same dice: half the value from three turns as people play, half from the two-turn
+  lookahead. `bin/verdictcheck` judges by playing out (`lite` on both sides, 100 games a choice, its own replies and dice)
+  turns that the human model played with ladder teams. On 60 new games
+  (1,057 choices, 549 flagged at 7 points by the search):
+
+  | | Turns | Engine's choice won more (95%) | Loss said | Loss played out |
+  |---|---|---|---|---|
+  | search, blunders | 329 | 88% (84-92) | 29.0 | 22.3 |
+  | search, mistakes | 220 | 70% (64-77) | 11.0 | 8.1 |
+  | duel, blunders | 288 | 95% (92-98) | 27.9 | 27.3 |
+  | duel, mistakes | 153 | 79% (73-85) | 11.0 | 8.6 |
+
+  Correlation with the played-out loss 0.56 before, 0.72 after. The 28 verdicts dropped cost 0.4 points played out.
+ 
+  When both Pokémon's actions differ, each is also changed alone (`cause`): the one blamed gave back 0.166 of the 0.214
+  that changing both did, the other 0.031 (337 turns of the games the method was chosen on). The judge is still our
+  simulator with our players: it can't tell what a strong human would say.
