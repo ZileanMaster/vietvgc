@@ -12,6 +12,7 @@ Stockvish itself is under the [GNU AGPL, version 3](LICENSE), except Fair Play's
 | Rust package memchr | The same programs | MIT, the same terms. Copyright (c) 2015 Andrew Gallant |
 | hashbrown, dlmalloc and Unicode's tables, inside Rust's standard library | The same programs | MIT (Copyright (c) 2016 Amanieu d'Antras; Copyright (c) 2014 Alex Crichton) and the Unicode licence. Full texts: `app/site/LICENSES.txt` |
 | Besley and Source Sans 3 (fonts) | `app/web/fonts/`, `app/site/fonts/` | SIL Open Font License, next to the fonts |
+| Packaged engine versions for Play, built by Stockvish from its own history (each `build.json` names the commit; source: https://github.com/hanktwichell/stockvish) | `app/web/engines/`, `app/site/engines/` | AGPL-3.0, as this repository |
 | Tesseract.js (reads text in pictures) | `app/web/ocr/`, `app/site/ocr/` | Apache 2.0, next to the files |
 
 Packages that are only downloaded when you install or build something are not listed; each has its licence in its own folder.

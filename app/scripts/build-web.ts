@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { listVgcFormats } from '../src/data/formats.ts';
 import { loadUsage } from '../src/data/usage.ts';
 import { loadCurated } from '../src/data/curated.ts';
+import { syncGuide } from './sync-guide.ts';
 import { Dex } from '../src/ps.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,9 +33,11 @@ const PS_DIST = path.join(ROOT, 'node_modules/pokemon-showdown/dist');
 const WEB_SRC = path.join(ROOT, 'web-src');
 /** The Engine project's build isn't in git, so it stays behind when the engine's sources move on. An old one would put the site back to it. */
 const DIST_WASM = path.resolve(ROOT, '../engine/web/dist/vgc.wasm');
+const ENGINE_LOG = ['-C', path.join(ROOT, '../engine'), 'log', '-1'], ENGINE_SOURCES = ['src', 'data', 'web', 'Cargo.toml', 'Cargo.lock', 'harness/state.js', 'harness/tracker.js', 'harness/lib', 'tools/logs/ingest.js'];
 if (!args.includes('--no-engine') && !args.includes('--engine-dist') && existsSync(DIST_WASM)) {
+  // When they came to this checkout: a merge brings commits older than itself.
   let changed = 0;
-  try { changed = 1000 * Number(execFileSync('git', ['-C', path.join(ROOT, '../engine'), 'log', '-1', '--no-merges', '--format=%ct', '--', 'src', 'data', 'web', 'Cargo.toml', 'Cargo.lock'], { encoding: 'utf8' })); } catch { /* not a checkout */ }
+  try { changed = 1000 * Number(execFileSync('git', [...ENGINE_LOG, '--first-parent', '-m', '--format=%ct', '--', ...ENGINE_SOURCES], { encoding: 'utf8' })); } catch { /* not a checkout */ }
   if (statSync(DIST_WASM).mtimeMs < changed) throw new Error('engine/web/dist is older than the engine itself. Run: node engine/web/build.js');
 }
 
@@ -133,8 +136,26 @@ function listFiles(dir: string, rel = ''): string[] {
     e.isDirectory() ? listFiles(dir, path.posix.join(rel, e.name)) : [path.posix.join(rel, e.name)]);
 }
 
+/**
+ * The parts of the version before stay on the site for one more: a page that's still open, or an old script in some
+ * cache, asks for them by name. They come from git, so building twice changes nothing.
+ */
+function keepLastChunks() {
+  const git = (...a: string[]) => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+  const names = (text: string) => [...text.matchAll(/[\w-]+-[A-Z0-9]{8}\.js/g)].map(m => m[0]);
+  try {
+    const had = git('ls-tree', '--name-only', 'HEAD', 'site/chunks/').toString().split('\n').filter(Boolean).map(f => path.basename(f)), now = new Set(readdirSync(path.join(OUT, 'chunks')));
+    // What the last version itself used. If that's what this one has, whatever it kept stays.
+    const used = new Set<string>(), look = (text: string) => { for (const n of names(text)) if (had.includes(n) && !used.has(n)) { used.add(n); look(git('show', `HEAD:./site/chunks/${n}`).toString()); } };
+    for (const f of ['api-worker.js', 'sim-worker.js']) look(git('show', `HEAD:./site/${f}`).toString());
+    const same = used.size === now.size && [...used].every(n => now.has(n));
+    for (const n of same ? had : used) if (!now.has(n)) writeFileSync(path.join(OUT, 'chunks', n), git('show', `HEAD:./site/chunks/${n}`));
+  } catch { /* not a checkout, or no site yet */ }
+}
+
 async function main() {
   const t0 = Date.now();
+  syncGuide();
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
 
@@ -209,9 +230,9 @@ async function main() {
   if (!flag('no-engine') && existsSync(path.join(engineDist, 'worker.js')) && existsSync(path.join(engineDist, 'vgc.wasm'))) {
     mkdirSync(path.join(OUT, 'engine'), { recursive: true });
     for (const f of ['worker.js', 'vgc.wasm']) cpSync(path.join(engineDist, f), path.join(OUT, 'engine', f));
+    // The last commit to the engine's sources, which a build from here has (see above); one made elsewhere doesn't say.
     let commit = '';
-    // The last commit that changed the engine's sources (engine/ beside the dist), not whatever HEAD is.
-    try { commit = execFileSync('git', ['-C', engineDist, 'log', '-1', '--format=%h', '--', '../..'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
+    if (engineDist === path.dirname(DIST_WASM)) try { commit = execFileSync('git', [...ENGINE_LOG, '--format=%h', '--', ...ENGINE_SOURCES], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
     engineFrom = `${path.relative(ROOT, engineDist)}${commit ? ` @ ${commit}` : ''}`;
     // Which ops this build answers, so the page doesn't have to try one to find out (e.g. `policy`).
     const worker = readFileSync(path.join(OUT, 'engine/worker.js'), 'utf8');
@@ -230,11 +251,13 @@ async function main() {
   for (const f of formats) writeFileSync(path.join(OUT, 'data/curated', `${f.id}.json`), JSON.stringify(await loadCurated(f.id)));
 
   // Offline support (web-src/sw.js): precache everything but the other regulations' usage stats, the engines and the picture reader.
-  const files = listFiles(OUT).filter(f => !/^(engine|salamence|ocr)\//.test(f) && (!/^data\/(usage|curated)\//.test(f) || f.endsWith(`/${formats[0].id}.json`)));
+  const files = listFiles(OUT).filter(f => !/^(engine|engines|salamence|ocr)\//.test(f) && (!/^data\/(usage|curated)\//.test(f) || f.endsWith(`/${formats[0].id}.json`)));
   const buildId = createHash('sha256').update(files.map(f => f + readFileSync(path.join(OUT, f)).length).join()).digest('hex').slice(0, 12);
   writeFileSync(path.join(OUT, 'sw.js'), readFileSync(path.join(WEB_SRC, 'sw.js'), 'utf8')
     .replace('__BUILD_ID__', buildId)
     .replace('__PRECACHE__', JSON.stringify(['./', ...files.filter(f => f !== 'index.html')])));
+
+  if (OUT === path.join(ROOT, 'site')) keepLastChunks();
 
   const outputs = Object.entries(result.metafile!.outputs).map(([f, o]) => [path.relative(ROOT, f), o.bytes] as const);
   for (const [f, bytes] of outputs) console.log(`  ${f}  ${(bytes / 1e6).toFixed(2)} MB`);

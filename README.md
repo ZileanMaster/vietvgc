@@ -23,6 +23,12 @@ README gốc nằm ở [`UPSTREAM.md`](UPSTREAM.md); tài liệu của từng ph
 | `ladder/` | Cấu hình các phiên bản bot (`versions.json`), script ghi kết quả, tổng hợp ván cũ (`games.json`) |
 | `scripts/ladder/` | Script chạy bot trên Showdown |
 
+## Cập nhật từ bản gốc
+
+Ngày 28/12/2026 đã ghép các cải tiến của Stockvish tới commit [`2972558`](https://github.com/hanktwichell/stockvish/tree/2972558b2e1e9a92986f3b9e387bd3fa89cf944b): engine Dragonite (tới v1.13), Salamence (tới v1.5), Tyranitar, phần Play và Coach của app, guided review cho cả trận, và dữ liệu meta mới.
+Không lấy: log và trận ladder, các trận của `versus/`, Metagross, Random Singles, mạng thử nghiệm trong `salamence/nets/round10/`, và quy trình bàn giao nội bộ của bản gốc.
+Play chỉ có 8 bản engine trong `app/web/engines/` thay vì tất cả. Mỗi `build.json` ghi commit mà bản đó được build; mã nguồn của commit ấy nằm ở repo gốc.
+
 ## Đổi tên
 
 Tên hiển thị của sản phẩm là VietVGC; các engine giữ tên cũ (VietVGC Dragonite, Salamence, Tyranitar, Ditto).

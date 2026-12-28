@@ -92,7 +92,7 @@ fn check(b: &Battle, side: usize, act: Choice, params: &SearchParams, n: u64, mi
     };
     let judge = val(&|c, s| finish(b, c, s), 256, n as usize);
     let deep = val(&|c, s| if side == 0 { value_pair_deep(b, 0, c[0], c[1], 1, s) } else { 1.0 - value_pair_deep(b, 1, c[1], c[0], 1, s) }, 0, 48);
-    let race = val(&|c, s| played_on(b, c, 3, s).0, 0, 256);
+    let race = val(&|c, s| played_on(b, c, 3, s, None).0, 0, 256);
     Some(json!({"turn": b.turn, "side": side, "loss": loss, "left": mons_left(b), "value": r.row_values[order[0]],
         "played": describe(b, side, &act), "best": describe(b, side, &best), "swaps": swaps,
         "search": rows.iter().map(|c| r.choices.iter().position(|x| x == c).map(|i| r.row_values[i])).collect::<Vec<_>>(),

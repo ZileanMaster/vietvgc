@@ -228,7 +228,7 @@ impl Duel {
             for k in n * ROUND..(n + 1) * ROUND {
                 let (o, sd) = self.reply(k);
                 for (i, &c) in rows.iter().enumerate() {
-                    let v = played_on(b, if side == 0 { [c, o] } else { [o, c] }, 3, sd).0;
+                    let v = played_on(b, if side == 0 { [c, o] } else { [o, c] }, 3, sd, None).0;
                     race[i] += if side == 0 { v } else { 1.0 - v } as f64;
                 }
             }
