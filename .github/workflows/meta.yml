@@ -1,0 +1,90 @@
+# Weekly refresh of the meta data from public Reg M-D Bo3 replays (engine/tools/logs/refresh_meta.sh). It never
+# changes main: the new data goes to a branch du-lieu-meta/YYYY-MM-DD, to be measured (docs/DO-GHEP-CAP.md) and
+# merged by hand. Player names and replay ids stay out of the log and the repo, and names out of the cache.
+name: Làm mới dữ liệu meta
+
+on:
+  schedule:
+    - cron: '23 20 * * 0'    # Monday 03:23 in Vietnam: refresh
+    - cron: '23 20 * * 3'    # Thursday: only reads the cache, which GitHub drops after 7 unused days
+  workflow_dispatch:
+  push:
+    branches: [chay-du-lieu]    # to try it before it is on main (schedules only run from main)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: du-lieu-meta
+
+jobs:
+  keep-cache:
+    if: github.event.schedule == '23 20 * * 3'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/meta
+          key: replays-regmd-none
+          restore-keys: replays-regmd-
+
+  refresh:
+    if: github.event.schedule != '23 20 * * 3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350    # the first run downloads every replay; later ones only the new
+    env:
+      CACHE: ${{ runner.temp }}/meta
+      SHOWDOWN_DIR: ${{ runner.temp }}/pokemon-showdown
+      SD_COMMIT: 6b6a5c7b17d1d401c508083951078cb94c6a60ee    # versus/setup.sh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Showdown
+        run: |
+          git init -q "$SHOWDOWN_DIR" && cd "$SHOWDOWN_DIR"
+          git fetch -q --depth 1 https://github.com/smogon/pokemon-showdown "$SD_COMMIT" && git checkout -q FETCH_HEAD
+          npm install --silent --no-audit --no-fund && node build
+      - name: Thư viện harness
+        working-directory: engine/harness
+        run: npm ci --no-audit --no-fund
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/meta
+          key: replays-regmd-${{ github.run_id }}
+          restore-keys: replays-regmd-
+      - name: Tải replay và dựng lại dữ liệu
+        id: refresh
+        shell: bash    # bash: a failure inside the pipe fails the step
+        run: |
+          cp engine/teams/ladder/regmd-bo3.txt.gz "$RUNNER_TEMP/old-ladder.gz"
+          engine/tools/logs/refresh_meta.sh "$CACHE" 2>&1 | sed -uE 's/gen9[a-z0-9]+-[0-9]+[a-z0-9-]*/<replay>/g'
+          python3 engine/tools/logs/scrub_replays.py "$CACHE/replays.jsonl"
+          cd engine && python3 tools/logs/check_refresh.py "$RUNNER_TEMP/old-ladder.gz" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v6
+        if: steps.refresh.outcome == 'success'
+        with:
+          path: ${{ runner.temp }}/meta/replays.jsonl
+          key: replays-regmd-${{ github.run_id }}
+      - name: Engine đọc được dữ liệu mới
+        shell: bash
+        run: |
+          cd engine && cargo build --release --bin engine
+          node tools/sd_arena.js --p1 eng:100:cts --p2 heuristic --games 4 --jobs 2 --teams teams/real | tee "$RUNNER_TEMP/smoke.txt"
+          ! grep -Eq '"(fallbacks|errors)":[1-9]' "$RUNNER_TEMP/smoke.txt"
+      - name: Đưa lên nhánh chờ duyệt
+        run: |
+          files='engine/data/usage.json engine/teams/ladder/regmd-bo3.txt.gz engine/teams/pool/pool_ladder.txt'
+          if git diff --quiet -- engine/data/usage.json engine/teams/pool/pool_ladder.txt; then
+            echo 'Không có dữ liệu mới.' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          day=$(TZ=Asia/Bangkok date +%F)
+          branch="du-lieu-meta/$day-${{ github.run_number }}"
+          git checkout -q -b "$branch"
+          git add $files
+          git -c user.name=ZileanMaster -c user.email=88907631+ZileanMaster@users.noreply.github.com \
+            commit -q -m "Làm mới dữ liệu meta Reg M-D ($day)"
+          git push -q origin "$branch"
+          echo "Nhánh chờ duyệt: \`$branch\`. Đo trước khi ghép: \`node tools/paired.js --old main --new origin/$branch --sheets cts\`" >> "$GITHUB_STEP_SUMMARY"

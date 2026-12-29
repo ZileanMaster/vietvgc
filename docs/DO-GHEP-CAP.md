@@ -59,3 +59,18 @@ node tools/sd_arena.js --p1 eng:300:ots --p2 heuristic --games 360 --jobs 4 --te
 node tools/sd_arena.js --p1 eng:300:ots --p2 heuristic --games 360 --jobs 4 --teams teams/real
 ```
 (build engine của `main` trước: `RUSTFLAGS="-C target-cpu=native" cargo build --release`)
+
+## Làm mới dữ liệu meta hằng tuần
+
+`.github/workflows/meta.yml` chạy sáng thứ Hai: tải replay Bo3 mới, dựng lại `data/usage.json`, file team ladder và
+pool set, rồi đẩy lên nhánh `du-lieu-meta/NGÀY-SỐ`. Nó không sửa `main`. Bạn đo nhánh đó trước khi ghép:
+
+```sh
+git fetch origin
+node tools/paired.js --old main --new origin/du-lieu-meta/TEN --sheets cts
+```
+
+- Lịch chỉ chạy khi file đã nằm trên `main`. Muốn thử trước thì đẩy lên nhánh `chay-du-lieu`.
+- Lần đầu tải toàn bộ replay nên có thể mất vài giờ. Các lần sau chỉ tải replay mới, nhờ cache của Actions.
+- Cache không chứa tên người chơi (`tools/logs/scrub_replays.py`). Lượt chạy thứ Năm chỉ đọc cache để GitHub không xoá.
+- `teams/real` dùng để đo là các team giải đấu có sẵn, nên có thể không phản ánh hết thay đổi của meta ladder.
