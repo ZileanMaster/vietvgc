@@ -27,6 +27,8 @@ README gốc nằm ở [`UPSTREAM.md`](UPSTREAM.md); tài liệu của từng ph
 
 Ngày 28/12/2026 đã ghép các cải tiến của Stockvish tới commit [`2972558`](https://github.com/hanktwichell/stockvish/tree/2972558b2e1e9a92986f3b9e387bd3fa89cf944b): engine Dragonite (tới v1.13), Salamence (tới v1.5), Tyranitar, phần Play và Coach của app, guided review cho cả trận, và dữ liệu meta mới.
 Không lấy: log và trận ladder, các trận của `versus/`, Metagross, Random Singles, mạng thử nghiệm trong `salamence/nets/round10/`, và quy trình bàn giao nội bộ của bản gốc.
+Ngày 29/12/2026 ghép tiếp tới commit [`8c21802`](https://github.com/hanktwichell/stockvish/tree/8c21802b773f047db630dbf9023460337d265356): Salamence v1.6, cấu hình Dragonite v1.14.1, mạng `look_v114` và `salamence_net_v15`, tuỳ chọn `mb` của harness. Trang `teambuilder/site` lấy theo commit [`e289e30`](https://github.com/hanktwichell/stockvish/tree/e289e30e5f2a9e8943da52f607537f3bc93ac686). Vẫn không lấy số liệu ladder, các trận `versus/` mới và Random Singles (kể cả Ditto singles 1.4).
+Dragonite v1.14.1 là một cấu hình bot (Salamence v1.6 kèm `engine/patches/salamence_v16_look.patch` chọn đội và nước đi). File `engine` một mình và app web không tự chạy cấu hình này, dù `engine` đã báo tên v1.14.1.
 Play chỉ có 8 bản engine trong `app/web/engines/` thay vì tất cả. Mỗi `build.json` ghi commit mà bản đó được build; mã nguồn của commit ấy nằm ở repo gốc.
 
 ## Đổi tên
