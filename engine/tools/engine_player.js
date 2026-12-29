@@ -1,7 +1,7 @@
 'use strict';
 // A harness player that asks the Rust engine (target/release/engine) for each decision.
-// Spec: "eng[:MS][:ots|cts][:tN][:dK][:u=FILE][:h=FILE][:w=FILE][:pick=mix|max|br][:pvpick=mix|max][:pv=MS][:crn][:bring][:pn]" (dK: K guesses at hidden sets; u=FILE: priors other
-// than data/usage.json; h=FILE: a human policy file; w=FILE: a value network file) e.g. eng:500:ots:t1. One engine
+// Spec: "eng[:MS][:ots|cts][:tN][:dK][:u=FILE][:h=FILE][:w=FILE][:pick=mix|max|br][:pvpick=mix|max][:pv=MS][:crn][:bring][:pn][:bin=FILE]" (dK: K guesses at hidden sets; u=FILE: priors other
+// than data/usage.json; bin=FILE: another engine binary (default $VGC_ENGINE or target/release/engine); h=FILE: a human policy file; w=FILE: a value network file) e.g. eng:500:ots:t1. One engine
 // process per player object. "SPEC_A|SPEC_B" plays an A/B test: one arm drawn at random per game (ctx.memo.arm).
 // The engine's choice is checked against the request's legal options per slot; an illegal slot falls back to the
 // harness's heuristic choice (counted in `fallbacks`).
@@ -14,8 +14,8 @@ const {perSlot} = require('../harness/lib/choices');
 const ENGINE = process.env.VGC_ENGINE || path.join(__dirname, '..', 'target', 'release', 'engine');
 
 class Engine {
-  constructor(env) {
-    this.p = spawn(ENGINE, [], {stdio: ['pipe', 'pipe', 'inherit'], env: {...process.env, ...env}});
+  constructor(env, bin = ENGINE) {
+    this.p = spawn(bin, [], {stdio: ['pipe', 'pipe', 'inherit'], env: {...process.env, ...env}});
     this.waiters = [];
     this.lines = [];
     readline.createInterface({input: this.p.stdout}).on('line', l => {
@@ -71,13 +71,14 @@ function fromSpec(spec) {
 
 function single(spec) {
   const parts = spec.split(':').slice(1);
-  let ms = 300, pvMs = null, mode = 'ots', threads = 1, dets = '', env = {};
+  let ms = 300, pvMs = null, mode = 'ots', threads = 1, dets = '', env = {}, bin;
   for (const p of parts) {
     if (/^\d+$/.test(p)) ms = +p;
     else if (/^pv=\d+$/.test(p)) pvMs = +p.slice(3);   // team preview's search time (default 3 x MS)
     else if (p === 'ots' || p === 'cts') mode = p;
     else if (/^t\d+$/.test(p)) threads = +p.slice(1);
     else if (/^d\d+$/.test(p)) dets = ` dets ${p.slice(1)}`;
+    else if (p.startsWith('bin=')) bin = p.slice(4);   // this player's engine binary
     else if (p.startsWith('u=')) env.VGC_USAGE = p.slice(2);   // this player's priors (closed sheets)
     else if (p.startsWith('player=')) env.VGC_PLAYER = p.slice(7).replace(/\//g, ':');   // '/' for ':' (search/300/pv=h)
     else if (p.startsWith('h=')) env.VGC_HUMAN = p.slice(2);   // this player's human policy file
@@ -88,7 +89,7 @@ function single(spec) {
     else if (p === 'bring') env.VGC_BRING = '1';   // the preview model's odds for the opponent's unseen picks
     else if (p === 'pn') env.VGC_PREVIEW_NET = '1';   // the preview search reads the human preview network
   }
-  const eng = new Engine(env);
+  const eng = new Engine(env, bin);
   const stats = {fallbacks: 0, decisions: 0, errors: 0};
   const fallback = require('../harness/players').heuristicPlayer();
   async function choose(request, ctx) {

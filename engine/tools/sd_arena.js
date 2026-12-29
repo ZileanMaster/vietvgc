@@ -2,12 +2,14 @@
 'use strict';
 // Matches in real Showdown between harness players and the engine:
 //   node tools/sd_arena.js --p1 eng:300 --p2 heuristic --games 100 [--jobs 4] [--teams teams/sample] [--seed 1]
+// --records FILE: one JSON line per finished game is appended to FILE; games already in it are not played again.
 // Players: everything harness/players.js knows, plus "eng[:MS][:ots|cts][:tN]" (tools/engine_player.js).
 const path = require('path');
 const {runBattle, report} = require('../harness/battle');
 const {makePlayer} = require('../harness/players');
 const {loadTeams} = require('../harness/lib/teams');
 const {fromSpec} = require('./engine_player');
+const {readRecords} = require('./paired_stats');
 
 // "harness:SPEC" runs the ladder's player (harness/engine_player.js) as the ladder does; "eng..." this folder's
 // "pilot:STYLE" the team builder's heuristic pilots (teambuilder/showdown/pilots.cjs), as the ladder runs them
@@ -28,7 +30,7 @@ function args() {
 
 // Games come in pairs with the same two teams and battle seed, each player using each team once (A as p1 with
 // the first team, then A as p2 with the second), so the teams' matchup cancels out.
-async function shard(a, start, games, onGame) {
+async function shard(a, games, onGame) {
   const teams = loadTeams(a.teams);
   // --team1 FILE: player A's teams (then B plays the --teams pool); games still come in team-swapped pairs unless
   // --fixed (A always has its own team)
@@ -36,7 +38,9 @@ async function shard(a, start, games, onGame) {
   const A = make(a.p1), B = make(a.p2);
   const {hashSeed, rng} = require('../harness/lib/stats');
   const fs = require('fs');
-  for (let g = start; g < start + games; g++) {
+  const count = P => ({decisions: 0, fallbacks: 0, errors: 0, ...(P.stats || {})});
+  for (const g of games) {
+    const before = [count(A), count(B)];
     const pair = Math.floor(g / 2);
     const r = rng(hashSeed(`pairs:${a.seed}:${pair}`));
     const t1 = teamsA[r.int(teamsA.length)], t2 = teams[r.int(teams.length)];
@@ -49,6 +53,11 @@ async function shard(a, start, games, onGame) {
     const aSide = second ? 'p2' : 'p1';
     const winner = res.winner === '' ? 'tie' : res.winner === aSide ? 'A' : 'B';
     const rec = {game: g, winner, turns: res.turns, errors: res.errors.length, teams: [t1.name, t2.name]};
+    // what each engine did in this game alone: a verdict is worthless if one side often fell back to the heuristic
+    rec.engine = [A, B].map((P, i) => {
+      const now = count(P);
+      return {decisions: now.decisions - before[i].decisions, fallbacks: now.fallbacks - before[i].fallbacks, errors: now.errors - before[i].errors};
+    });
     if (a.logs) {
       fs.mkdirSync(a.logs, {recursive: true});
       fs.writeFileSync(`${a.logs}/game${String(g).padStart(4, '0')}.json`, JSON.stringify({...rec, aSide, errorList: res.errors, log: res.log}));
@@ -63,8 +72,8 @@ async function shard(a, start, games, onGame) {
 async function main() {
   const {isMainThread, Worker, parentPort, workerData} = require('worker_threads');
   if (!isMainThread) {
-    const {a, start, games} = workerData;
-    const r = await shard(a, start, games, rec => parentPort.postMessage({rec}));
+    const {a, games} = workerData;
+    const r = await shard(a, games, rec => parentPort.postMessage({rec}));
     parentPort.postMessage({done: true, stats: r.stats});
     return;
   }
@@ -72,14 +81,22 @@ async function main() {
   const t0 = Date.now();
   const sum = {games: 0, aWins: 0, bWins: 0, ties: 0, turns: 0, errors: 0};
   const stats = [];
-  const per = Math.ceil(a.games / a.jobs / 2) * 2; // whole pairs per job
+  // the games still to play, dealt to the jobs a whole pair at a time
+  const done = new Set(a.records ? readRecords(a.records).map(r => r.game) : []);
+  const todo = Array.from({length: a.games}, (_, g) => g).filter(g => !done.has(g));
+  const pairs = [...new Set(todo.map(g => Math.floor(g / 2)))];
+  const deal = Array.from({length: a.jobs}, (_, j) => {
+    const mine = new Set(pairs.filter((_, i) => i % a.jobs === j));
+    return todo.filter(g => mine.has(Math.floor(g / 2)));
+  });
   await Promise.all(Array.from({length: a.jobs}, (_, j) => new Promise((res, rej) => {
-    const games = Math.min(per, a.games - j * per);
-    if (games <= 0) return res();
-    const w = new Worker(__filename, {workerData: {a, start: j * per, games}});
+    const games = deal[j];
+    if (!games.length) return res();
+    const w = new Worker(__filename, {workerData: {a, games}});
     w.on('message', m => {
       if (m.rec) {
         const r = m.rec;
+        if (a.records) require('fs').appendFileSync(a.records, JSON.stringify(r) + '\n');
         sum.games++; sum.turns += r.turns; sum.errors += r.errors;
         if (r.winner === 'A') sum.aWins++; else if (r.winner === 'B') sum.bWins++; else sum.ties++;
         if (a.verbose) console.error(`game ${r.game}: ${r.winner} ${r.turns} turns`);
