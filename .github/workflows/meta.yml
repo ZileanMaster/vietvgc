@@ -33,10 +33,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350    # the first run downloads every replay; later ones only the new
     env:
-      CACHE: ${{ runner.temp }}/meta
-      SHOWDOWN_DIR: ${{ runner.temp }}/pokemon-showdown
       SD_COMMIT: 6b6a5c7b17d1d401c508083951078cb94c6a60ee    # versus/setup.sh
     steps:
+      - name: Thư mục làm việc ngoài repo    # runner.temp is not allowed in a job's env
+        run: |
+          echo "CACHE=$RUNNER_TEMP/meta" >> "$GITHUB_ENV"
+          echo "SHOWDOWN_DIR=$RUNNER_TEMP/pokemon-showdown" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
